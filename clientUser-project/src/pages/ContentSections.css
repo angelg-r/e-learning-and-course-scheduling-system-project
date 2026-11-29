@@ -491,6 +491,57 @@
     margin-top: 2.25rem;
 }
 
+.opswat-view-all-row button.linear-btn-primary {
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.grti-values-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 1rem;
+}
+
+.grti-value-pill {
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--border-warm);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--olive);
+    font-size: var(--text-xs);
+    font-weight: 700;
+}
+
+.grti-officers-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.95rem;
+}
+
+.grti-officer-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1.1rem;
+    border: 1px solid var(--border-warm);
+    border-radius: 0.85rem;
+    background: linear-gradient(165deg, #ffffff 0%, var(--surface) 100%);
+    box-shadow: 0 8px 20px rgba(60, 68, 27, 0.06);
+}
+
+.grti-officer-card strong {
+    color: var(--olive);
+    font-size: var(--text-sm);
+    line-height: 1.35;
+}
+
+.grti-officer-card span {
+    color: var(--sage);
+    font-size: var(--text-xs);
+    font-weight: 700;
+}
+
 /* Digitalized 3D Contact Hub */
 
 .contact-bento-grid {
@@ -545,7 +596,8 @@
 }
 
 @media (max-width: 1020px) {
-    .opswat-courses-grid {
+    .opswat-courses-grid,
+    .grti-officers-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
@@ -559,6 +611,7 @@
 @media (max-width: 720px) {
     .opswat-credentials-split,
     .opswat-courses-grid,
+    .grti-officers-grid,
     .opswat-offerings-grid,
     .opswat-partners-grid,
     .contact-bento-grid {

@@ -5,12 +5,12 @@ const CONTACT_CARDS = [
     {
         tag: 'Main Branch',
         title: 'Las Piñas Training Center',
-        body: 'Block 1, Lot 3, Beacon Place, Naga Road, Pulang Lupa 2, Las Piñas City, Metro Manila, Philippines 1746.',
+        body: 'Block 1 Lot 3 Beacon 2 Place, Inabong Naga Road, Pulang Lupa 2, Las Piñas City, Metro Manila.',
     },
     {
         tag: 'Direct Hotline',
-        title: '0956-224-2221',
-        body: 'Call or text our training coordinators for course rates, schedules, and corporate group bookings.',
+        title: '+63-916-711-64-12 / 0956-224-2221',
+        body: 'Call or text our training coordinators for course fees, schedules, and corporate group bookings.',
     },
     {
         tag: 'Nationwide Onsite',
@@ -19,17 +19,38 @@ const CONTACT_CARDS = [
     },
 ]
 
+const COURSE_OPTIONS = [
+    'Basic Life Support (CPR & AED)',
+    'BLS / ACLS Course',
+    'Pediatric Advanced Life Support (PALS)',
+    'International Trauma Life Support (ITLS)',
+    'HSE Offshore Medic Course',
+    'Emergency Medical Technician – Basic (EMT-B)',
+    'Emergency Medical Response (EMR)',
+    'Standard First Aid Training',
+    'Mental Health and Well-being',
+    'Basic Water Safety and Rescue',
+    'Infection Control / Blood Borne Pathogen',
+    'Basic Wound Suturing and Dressing',
+    'Basic Fire Safety Training',
+    'High Angle Rescue (Rope Rescue)',
+    'Transport for Emergency Vehicle Operation',
+    'Disaster Management & Emergency Response',
+    'Accident and Emergency Trauma for Nurses',
+    'Emergency Evacuation Management Training',
+]
+
 const Contact = () => {
     const [fullName, setFullName] = useState('')
     const [email, setEmail] = useState('')
-    const [courseInterest, setCourseInterest] = useState('Basic Life Support (CPR & AED)')
+    const [courseInterest, setCourseInterest] = useState(COURSE_OPTIONS[0])
     const [message, setMessage] = useState('')
     const [submitted, setSubmitted] = useState('')
 
     const handleInquiry = (event) => {
         event.preventDefault()
         setSubmitted(
-            `Thank you, ${fullName}! Your inquiry for ${courseInterest} has been recorded. You may also reach GRTI directly at 09562242221.`
+            `Thank you, ${fullName}! Your inquiry for ${courseInterest} has been recorded. You may also reach GRTI directly at +63-916-711-64-12 or 09562242221.`
         )
         setFullName('')
         setEmail('')
@@ -49,7 +70,7 @@ const Contact = () => {
                             Connect with Good Responder Training Institute
                         </h1>
                         <p className="opswat-hero-sub">
-                            Ask about BLS, ACLS, PALS, EMT-B, First Aid, or corporate onsite training across the Philippines.
+                            Official Website: www.goodrespondertraininginstitute.webs.com &bull; Ask about any of our 18 accredited courses or onsite group training.
                         </p>
                     </div>
 
@@ -107,12 +128,9 @@ const Contact = () => {
                                         value={courseInterest}
                                         onChange={(e) => setCourseInterest(e.target.value)}
                                     >
-                                        <option>Basic Life Support (CPR &amp; AED)</option>
-                                        <option>BLS &amp; Advanced Cardiac Life Support (ACLS)</option>
-                                        <option>Pediatric Advanced Life Support (PALS)</option>
-                                        <option>Emergency Medical Technician - Basic (EMT-B)</option>
-                                        <option>Advanced First Aid</option>
-                                        <option>In-House / Corporate Group Training</option>
+                                        {COURSE_OPTIONS.map((opt) => (
+                                            <option key={opt}>{opt}</option>
+                                        ))}
                                     </select>
                                 </div>
                                 <div className="portal-field">
