@@ -37,16 +37,12 @@
   gap: 0.4rem;
 }
 
-.sim3d-canvas {
+.sim3d-iframe {
   display: block;
   width: 100%;
-  height: 360px;
-  cursor: grab;
-  background: radial-gradient(circle at center, #3f4820 0%, #242910 100%);
-}
-
-.sim3d-canvas:active {
-  cursor: grabbing;
+  height: 460px;
+  border: 0;
+  background: #242424;
 }
 
 .sim3d-viewport-hint {
