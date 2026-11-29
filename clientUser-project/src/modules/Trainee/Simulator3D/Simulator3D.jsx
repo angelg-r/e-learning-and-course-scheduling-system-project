@@ -4,10 +4,10 @@ import { apiFetch } from '../../../config/api'
 import './Simulator3D.css'
 
 const SCENARIO_STEPS = [
-  { id: 'scene', title: '1. Scene Size-Up & Safety', desc: 'Inspect surroundings in 3D view and confirm responder PPE.' },
-  { id: 'assess', title: '2. Primary Assessment', desc: 'Check responsiveness, airway, and breathing zone.' },
-  { id: 'action', title: '3. Hands-On Intervention', desc: 'Execute targeted responder procedure on the 3D model.' },
-  { id: 'stabilize', title: '4. Stabilize & Monitor', desc: 'Verify vital posture and prepare handover.' },
+  { id: 'mode', title: '1. Select CPR Mode', desc: 'Click inside the simulator, then press 1 (Standard CPR 30:2) or 2 (Hands-only CPR).' },
+  { id: 'beat', title: '2. Enable Metronome', desc: 'Press M to toggle the compression beat guide (target 100–120 compressions/min).' },
+  { id: 'compress', title: '3. Perform Chest Compressions', desc: 'Hold SPACE to push down and release to let the chest fully recoil.' },
+  { id: 'depth', title: '4. Maintain Target Depth', desc: 'Keep compression depth within 5–6 cm across all 3 cycles.' },
 ]
 
 const SIMULATOR_URL = '/3DSimulator/index.html'
@@ -45,21 +45,35 @@ export default function Simulator3D() {
     )
   }
 
+  const focusSimulator = () => {
+    const frame = iframeRef.current
+    if (!frame) return
+    frame.focus()
+    try {
+      frame.contentWindow?.focus()
+      const canvas = frame.contentDocument?.getElementById('canvas')
+      canvas?.focus()
+    } catch {
+      // Ignore cross-origin access errors if ever hosted externally
+    }
+  }
+
   const handleFullscreen = () => {
     const el = iframeRef.current
     if (!el) return
     if (el.requestFullscreen) {
       el.requestFullscreen()
     }
+    focusSimulator()
   }
 
   const progressPct = Math.round((completedSteps.length / SCENARIO_STEPS.length) * 100)
 
   return (
     <section className="module-container">
-      <h1>3D Course Training Simulator</h1>
+      <h1>3D CPR Training Simulator</h1>
       <p className="portal-subtitle">
-        Interactive 3D simulation workspace for practicing course procedures before hands-on assessment.
+        Interactive Godot 3D CPR simulation workspace for practicing compression rate, depth, and timing.
       </p>
       {error && <p className="portal-notice portal-notice-error">{error}</p>}
 
@@ -87,9 +101,16 @@ export default function Simulator3D() {
         <div className="sim3d-viewport-card">
           <div className="sim3d-viewport-bar">
             <span className="sim3d-viewport-title">
-              {activeCourse ? `${activeCourse.code}: ${activeCourse.title}` : 'GRTI 3D Responder Simulator'}
+              {activeCourse ? `${activeCourse.code}: ${activeCourse.title}` : 'GRTI 3D CPR Simulator'}
             </span>
             <div className="sim3d-controls">
+              <button
+                type="button"
+                className="portal-btn portal-btn-sm portal-btn-secondary"
+                onClick={focusSimulator}
+              >
+                Focus Controls
+              </button>
               <button
                 type="button"
                 className="portal-btn portal-btn-sm portal-btn-secondary"
@@ -119,19 +140,24 @@ export default function Simulator3D() {
             key={reloadKey}
             ref={iframeRef}
             src={SIMULATOR_URL}
-            title="GRTI 3D Training Simulator"
+            title="GRTI 3D CPR Training Simulator"
             className="sim3d-iframe"
             allow="fullscreen; autoplay"
             allowFullScreen
+            onLoad={focusSimulator}
           />
 
-          <p className="sim3d-viewport-hint">
-            Click inside the 3D simulator to interact. First load may take a moment while downloading assets (~39 MB).
-          </p>
+          <div className="sim3d-viewport-hint">
+            <strong>Controls (click inside the simulator first):</strong>{' '}
+            <kbd className="sim3d-kbd">1</kbd> Standard CPR (30:2) &middot;{' '}
+            <kbd className="sim3d-kbd">2</kbd> Hands-only CPR &middot;{' '}
+            <kbd className="sim3d-kbd">Hold SPACE</kbd> Push down / Release &middot;{' '}
+            <kbd className="sim3d-kbd">M</kbd> Metronome
+          </div>
         </div>
 
         <div className="sim3d-steps-card">
-          <h2>Simulation Checklist ({progressPct}%)</h2>
+          <h2>CPR Simulation Checklist ({progressPct}%)</h2>
           <ul className="sim3d-step-list">
             {SCENARIO_STEPS.map((step) => {
               const done = completedSteps.includes(step.id)
