@@ -590,7 +590,9 @@
 }
 
 .portal-modal-card {
-    width: min(100%, 34rem);
+    width: min(100%, 40rem);
+    max-height: 90vh;
+    overflow-y: auto;
     padding: 1.5rem;
     border: 1px solid var(--border-warm);
     border-radius: 0.95rem;

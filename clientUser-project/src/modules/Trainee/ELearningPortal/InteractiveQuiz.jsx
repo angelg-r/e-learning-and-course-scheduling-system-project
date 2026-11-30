@@ -108,7 +108,7 @@ export default function InteractiveQuiz({ course, savedResult, onSubmitQuiz, onO
         <div className="quiz-stage">
           <div className="quiz-topbar">
             <span className="quiz-step-label">
-              Question <strong>{currentIdx + 1}</strong> of {questions.length}
+              Question <strong>{currentIdx + 1}</strong> of {questions.length} &bull; {currentQ.points || 1} pt{(currentQ.points || 1) === 1 ? '' : 's'}
             </span>
             {streak > 0 && (
               <span className="quiz-streak-badge">
@@ -150,9 +150,14 @@ export default function InteractiveQuiz({ course, savedResult, onSubmitQuiz, onO
 
           {checked && (
             <div className={`quiz-feedback ${isCorrect ? 'is-correct' : 'is-wrong'}`} role="status">
-              {isCorrect
-                ? 'Correct! Great job.'
-                : `Not quite. Correct answer: ${currentQ.options[currentQ.correctIndex]}`}
+              <div>
+                {isCorrect
+                  ? `Correct! (+${currentQ.points || 1} pt${(currentQ.points || 1) === 1 ? '' : 's'})`
+                  : `Not quite. Correct answer: ${currentQ.options[currentQ.correctIndex]}`}
+              </div>
+              {currentQ.explanation && (
+                <div style={{ marginTop: '0.25rem', fontWeight: 500 }}>{currentQ.explanation}</div>
+              )}
             </div>
           )}
 

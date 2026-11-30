@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { apiFetch } from '../../../config/api'
 import CourseMaterialsSection from '../../../components/CourseMaterialsSection/CourseMaterialsSection'
+import QuizBuilderSection from './QuizBuilderSection'
 import '../../Trainee/ELearningPortal/ELearningPortal.css'
 
 const TRAINING_MODES = ['All', 'Office Training', 'Virtual Training', 'Group Training', '1-to-1 Training']
@@ -16,11 +17,6 @@ export default function CourseContentManagement() {
   const [search, setSearch] = useState('')
   const [modeFilter, setModeFilter] = useState('All')
   const [activeCourseId, setActiveCourseId] = useState('')
-  const [quizQuestion, setQuizQuestion] = useState('')
-  const [quizOptA, setQuizOptA] = useState('')
-  const [quizOptB, setQuizOptB] = useState('')
-  const [quizOptC, setQuizOptC] = useState('')
-  const [quizCorrect, setQuizCorrect] = useState(0)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
 
@@ -75,37 +71,6 @@ export default function CourseContentManagement() {
         setNotice('Course added!')
         resetCourseForm()
       }
-    } catch (err) {
-      setError(err.message)
-    }
-  }
-
-  const handleAddQuizQuestion = async (event) => {
-    event.preventDefault()
-    if (!activeCourseId) return
-    setError('')
-    try {
-      const options = [quizOptA, quizOptB, quizOptC].map((o) => o.trim()).filter(Boolean)
-      const data = await apiFetch(`/api/quizzes/${activeCourseId}/questions`, {
-        method: 'POST',
-        body: JSON.stringify({ question: quizQuestion, options, correctIndex: Number(quizCorrect) }),
-      })
-      setCourses((prev) => prev.map((c) => (c._id === activeCourseId ? data.course : c)))
-      setQuizQuestion('')
-      setQuizOptA('')
-      setQuizOptB('')
-      setQuizOptC('')
-      setQuizCorrect(0)
-    } catch (err) {
-      setError(err.message)
-    }
-  }
-
-  const handleDeleteQuizQuestion = async (courseId, questionId) => {
-    setError('')
-    try {
-      const data = await apiFetch(`/api/quizzes/${courseId}/questions/${questionId}`, { method: 'DELETE' })
-      setCourses((prev) => prev.map((c) => (c._id === courseId ? data.course : c)))
     } catch (err) {
       setError(err.message)
     }
@@ -304,53 +269,13 @@ export default function CourseContentManagement() {
               <p className="portal-notice">No materials uploaded for this course yet.</p>
             )}
 
-            <hr style={{ margin: '1.1rem 0', border: 0, borderTop: '1px solid var(--beige)' }} />
-            <h3 style={{ margin: '0 0 0.5rem', color: 'var(--olive)', fontSize: '1rem' }}>
-              Course Assessment Quiz ({activeCourse.quizQuestions?.length || 0} Questions)
-            </h3>
-            {activeCourse.quizQuestions?.length > 0 && (
-              <ul className="academy-material-list" style={{ marginBottom: '0.85rem' }}>
-                {activeCourse.quizQuestions.map((q, idx) => (
-                  <li key={q._id} className="academy-material-item">
-                    <div className="academy-material-info">
-                      <strong>Q{idx + 1}. {q.question}</strong>
-                      <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                        Answer: {q.options?.[q.correctIndex]}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      className="portal-btn portal-btn-sm portal-btn-danger"
-                      onClick={() => handleDeleteQuizQuestion(activeCourse._id, q._id)}
-                    >
-                      Remove
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            <form onSubmit={handleAddQuizQuestion} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              <input
-                placeholder="Quiz question..."
-                value={quizQuestion}
-                onChange={(e) => setQuizQuestion(e.target.value)}
-                required
-              />
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.4rem' }}>
-                <input placeholder="Option A" value={quizOptA} onChange={(e) => setQuizOptA(e.target.value)} required />
-                <input placeholder="Option B" value={quizOptB} onChange={(e) => setQuizOptB(e.target.value)} required />
-                <input placeholder="Option C (opt)" value={quizOptC} onChange={(e) => setQuizOptC(e.target.value)} />
-              </div>
-              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                <select value={quizCorrect} onChange={(e) => setQuizCorrect(e.target.value)}>
-                  <option value={0}>Correct: Option A</option>
-                  <option value={1}>Correct: Option B</option>
-                  {quizOptC.trim() && <option value={2}>Correct: Option C</option>}
-                </select>
-                <button type="submit" className="portal-btn portal-btn-sm">Add Quiz Question</button>
-              </div>
-            </form>
+            <QuizBuilderSection
+              key={activeCourse._id}
+              course={activeCourse}
+              onCourseUpdated={(updatedCourse) =>
+                setCourses((prev) => prev.map((c) => (c._id === updatedCourse._id ? updatedCourse : c)))
+              }
+            />
           </div>
         </div>
       )}

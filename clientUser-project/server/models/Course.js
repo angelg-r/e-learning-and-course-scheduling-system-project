@@ -12,7 +12,9 @@ const materialSchema = new mongoose.Schema({
 const quizQuestionSchema = new mongoose.Schema({
     question: { type: String, required: true, trim: true },
     options: { type: [String], required: true },
-    correctIndex: { type: Number, required: true, min: 0 }
+    correctIndex: { type: Number, required: true, min: 0 },
+    points: { type: Number, default: 1, min: 1 },
+    explanation: { type: String, trim: true, default: "" }
 }, { _id: true });
 
 const courseSchema = new mongoose.Schema({
