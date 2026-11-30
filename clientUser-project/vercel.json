@@ -3,6 +3,6 @@
   "outputDirectory": "dist",
   "framework": "vite",
   "rewrites": [
-    { "source": "/((?!3DSimulator/).*)", "destination": "/index.html" }
+    { "source": "/((?!3DSimulator/|materials/).*)", "destination": "/index.html" }
   ]
 }

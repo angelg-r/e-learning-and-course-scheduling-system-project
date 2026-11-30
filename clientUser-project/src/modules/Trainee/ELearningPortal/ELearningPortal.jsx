@@ -220,9 +220,14 @@ export default function ELearningPortal() {
                     <li key={m._id} className="academy-material-item">
                       <div className="academy-material-info">
                         <strong>{m.title}</strong>
-                        <span className="portal-badge portal-badge-neutral" style={{ alignSelf: 'flex-start' }}>
-                          {m.format}
-                        </span>
+                        <div className="academy-material-meta">
+                          <span className="portal-badge portal-badge-neutral">
+                            {m.format}
+                          </span>
+                          {m.fileName && (
+                            <span className="academy-material-filename">{m.fileName}</span>
+                          )}
+                        </div>
                       </div>
                       <div className="portal-actions-cell">
                         <a
@@ -233,6 +238,15 @@ export default function ELearningPortal() {
                         >
                           Open
                         </a>
+                        {m.fileName && (
+                          <a
+                            href={m.link}
+                            download={m.fileName}
+                            className="portal-btn portal-btn-sm portal-btn-secondary"
+                          >
+                            Download
+                          </a>
+                        )}
                         <button
                           type="button"
                           className={`portal-btn portal-btn-sm ${isDone ? '' : 'portal-btn-secondary'}`}

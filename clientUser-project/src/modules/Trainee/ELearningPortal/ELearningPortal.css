@@ -183,6 +183,19 @@
   font-size: var(--text-sm);
 }
 
+.academy-material-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.academy-material-filename {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  word-break: break-word;
+}
+
 /* Interactive Quiz UI */
 
 .quiz-box {
