@@ -2,6 +2,24 @@ const nodemailer = require("nodemailer");
 const NotificationLog = require("../models/NotificationLog");
 
 function createEmailTransporter() {
+    if (
+        process.env.GMAIL_USER &&
+        process.env.GOOGLE_CLIENT_ID &&
+        process.env.GOOGLE_CLIENT_SECRET &&
+        process.env.GOOGLE_REFRESH_TOKEN
+    ) {
+        return nodemailer.createTransport({
+            service: "gmail",
+            auth: {
+                type: "OAuth2",
+                user: process.env.GMAIL_USER,
+                clientId: process.env.GOOGLE_CLIENT_ID,
+                clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+                refreshToken: process.env.GOOGLE_REFRESH_TOKEN
+            }
+        });
+    }
+
     if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
         return null;
     }
@@ -19,13 +37,13 @@ function createEmailTransporter() {
 async function sendEmail({ userId, to, subject, message, event }) {
     if (!to) return null;
     let status = "queued";
-    let providerResponse = "SMTP not configured; logged locally.";
+    let providerResponse = "Email provider not configured; logged locally.";
 
     const transporter = createEmailTransporter();
     if (transporter) {
         try {
             const info = await transporter.sendMail({
-                from: process.env.EMAIL_FROM || process.env.SMTP_USER,
+                from: process.env.EMAIL_FROM || process.env.GMAIL_USER || process.env.SMTP_USER,
                 to,
                 subject,
                 text: message
