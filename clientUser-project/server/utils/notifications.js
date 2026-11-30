@@ -1,25 +1,67 @@
 const nodemailer = require("nodemailer");
 const NotificationLog = require("../models/NotificationLog");
 
-function createEmailTransporter() {
-    if (
+function hasGmailOAuth() {
+    return Boolean(
         process.env.GMAIL_USER &&
         process.env.GOOGLE_CLIENT_ID &&
         process.env.GOOGLE_CLIENT_SECRET &&
         process.env.GOOGLE_REFRESH_TOKEN
-    ) {
-        return nodemailer.createTransport({
-            service: "gmail",
-            auth: {
-                type: "OAuth2",
-                user: process.env.GMAIL_USER,
-                clientId: process.env.GOOGLE_CLIENT_ID,
-                clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-                refreshToken: process.env.GOOGLE_REFRESH_TOKEN
-            }
-        });
+    );
+}
+
+async function sendViaGmailApi({ from, to, subject, text }) {
+    const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+            client_id: process.env.GOOGLE_CLIENT_ID,
+            client_secret: process.env.GOOGLE_CLIENT_SECRET,
+            refresh_token: process.env.GOOGLE_REFRESH_TOKEN,
+            grant_type: "refresh_token"
+        }),
+        signal: AbortSignal.timeout(8000)
+    });
+
+    const tokenData = await tokenRes.json();
+    if (!tokenRes.ok || !tokenData.access_token) {
+        throw new Error(tokenData.error_description || tokenData.error || "Failed to obtain Gmail access token.");
     }
 
+    const rawMessage = [
+        `From: ${from}`,
+        `To: ${to}`,
+        `Subject: ${subject}`,
+        "MIME-Version: 1.0",
+        "Content-Type: text/plain; charset=UTF-8",
+        "",
+        text
+    ].join("\r\n");
+
+    const encoded = Buffer.from(rawMessage)
+        .toString("base64")
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/, "");
+
+    const sendRes = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
+        method: "POST",
+        headers: {
+            Authorization: `Bearer ${tokenData.access_token}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ raw: encoded }),
+        signal: AbortSignal.timeout(10000)
+    });
+
+    const sendData = await sendRes.json();
+    if (!sendRes.ok) {
+        throw new Error(sendData.error?.message || "Gmail API send failed.");
+    }
+    return sendData.id || "Sent via Gmail API";
+}
+
+function createEmailTransporter() {
     if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
         return null;
     }
@@ -27,6 +69,9 @@ function createEmailTransporter() {
         host: process.env.SMTP_HOST,
         port: Number(process.env.SMTP_PORT || 587),
         secure: Number(process.env.SMTP_PORT) === 465,
+        connectionTimeout: 8000,
+        greetingTimeout: 8000,
+        socketTimeout: 10000,
         auth: {
             user: process.env.SMTP_USER,
             pass: process.env.SMTP_PASS
@@ -38,24 +83,31 @@ async function sendEmail({ userId, to, subject, message, event }) {
     if (!to) return null;
     let status = "queued";
     let providerResponse = "Email provider not configured; logged locally.";
+    const from = process.env.EMAIL_FROM || process.env.GMAIL_USER || process.env.SMTP_USER;
 
-    const transporter = createEmailTransporter();
-    if (transporter) {
+    if (hasGmailOAuth()) {
         try {
-            const info = await transporter.sendMail({
-                from: process.env.EMAIL_FROM || process.env.GMAIL_USER || process.env.SMTP_USER,
-                to,
-                subject,
-                text: message
-            });
+            providerResponse = await sendViaGmailApi({ from, to, subject, text: message });
             status = "sent";
-            providerResponse = info.messageId || "Sent";
         } catch (err) {
             status = "failed";
             providerResponse = err.message;
+            console.error(`[Gmail API Error - ${event}]`, err.message);
         }
     } else {
-        console.log(`[Email Notification - ${event}] To: ${to} | Subject: ${subject} | ${message}`);
+        const transporter = createEmailTransporter();
+        if (transporter) {
+            try {
+                const info = await transporter.sendMail({ from, to, subject, text: message });
+                status = "sent";
+                providerResponse = info.messageId || "Sent";
+            } catch (err) {
+                status = "failed";
+                providerResponse = err.message;
+            }
+        } else {
+            console.log(`[Email Notification - ${event}] To: ${to} | Subject: ${subject} | ${message}`);
+        }
     }
 
     return NotificationLog.create({
