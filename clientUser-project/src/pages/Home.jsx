@@ -20,8 +20,8 @@ const OFFERINGS = [
     {
         id: 'catalog',
         icon: '📚',
-        label: '9 Official Courses',
-        detail: 'Browse 9 active on-site and online live (Zoom) programs—Advanced First Aid, BLS (CPR & AED), BLS/ACLS, PALS, and EMT-B.',
+        label: 'GRTI Courses',
+        detail: 'Browse official on-site and online live (Zoom) programs—Advanced First Aid, BLS (CPR & AED), BLS/ACLS, PALS, and EMT-B.',
     },
     {
         id: 'online',
@@ -230,7 +230,7 @@ const Home = () => {
                             className="linear-btn-primary"
                             onClick={() => setShowAllCourses((prev) => !prev)}
                         >
-                            {showAllCourses ? 'Show Fewer Courses' : `View All ${OFFICIAL_COURSES.length} Official Courses`}
+                            {showAllCourses ? 'Show Fewer Courses' : 'View All GRTI Courses'}
                         </button>
                     </div>
 
