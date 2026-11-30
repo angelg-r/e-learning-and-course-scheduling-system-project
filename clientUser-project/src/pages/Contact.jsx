@@ -21,24 +21,15 @@ const CONTACT_CARDS = [
 ]
 
 const COURSE_OPTIONS = [
-    'Basic Life Support (CPR & AED)',
-    'BLS / ACLS Course',
-    'Pediatric Advanced Life Support (PALS)',
-    'International Trauma Life Support (ITLS)',
-    'HSE Offshore Medic Course',
-    'Emergency Medical Technician – Basic (EMT-B)',
-    'Emergency Medical Response (EMR)',
-    'Standard First Aid Training',
-    'Mental Health and Well-being',
-    'Basic Water Safety and Rescue',
-    'Infection Control / Blood Borne Pathogen',
-    'Basic Wound Suturing and Dressing',
-    'Basic Fire Safety Training',
-    'High Angle Rescue (Rope Rescue)',
-    'Transport for Emergency Vehicle Operation',
-    'Disaster Management & Emergency Response',
-    'Accident and Emergency Trauma for Nurses',
-    'Emergency Evacuation Management Training',
+    'Advanced First Aid (On-Site / Short Course) - PHP 3,000',
+    'Pediatric Advanced Life Support (On-Site / Short Course) - PHP 4,000',
+    'Basic Life Support & ACLS (On-Site / Short Course) - PHP 4,000',
+    'Basic Life Support (CPR & AED) (On-Site / Training) - PHP 2,500',
+    'Emergency Medical Technician - Basic (EMT-B) (On-Site / Training) - PHP 30,000',
+    'Basic Life Support (CPR & AED) - Online Live (Zoom) - PHP 2,500',
+    'Basic Life Support & ACLS - Online Live (Zoom) - PHP 4,000',
+    'Pediatric Advanced Life Support - Online Live (Zoom) - PHP 4,000',
+    'Advanced First Aid - Online Live (Zoom) - PHP 3,000',
 ]
 
 const Contact = () => {
@@ -84,7 +75,7 @@ const Contact = () => {
                             Connect with Good Responder Training Institute
                         </h1>
                         <p className="opswat-hero-sub">
-                            Official Website: www.goodrespondertraininginstitute.webs.com &bull; Ask about any of our 18 accredited courses or onsite group training.
+                            Official Website: www.goodrespondertraininginstitute.webs.com &bull; Ask about any of our 9 accredited on-site and online live courses or onsite group training.
                         </p>
                     </div>
 

@@ -20,8 +20,8 @@ const OFFERINGS = [
     {
         id: 'catalog',
         icon: '📚',
-        label: '18 Official Courses',
-        detail: 'Browse 18 specialized health, trauma, rescue, and safety certifications—from BLS and Standard First Aid to EMT-B and HSE Offshore Medic.',
+        label: '9 Official Courses',
+        detail: 'Browse 9 active on-site and online live (Zoom) programs—Advanced First Aid, BLS (CPR & AED), BLS/ACLS, PALS, and EMT-B.',
     },
     {
         id: 'online',
@@ -56,24 +56,15 @@ const OFFERINGS = [
 ]
 
 const OFFICIAL_COURSES = [
-    { code: 'ITLS', title: 'International Trauma Life Support (ITLS)', days: '2 Days', price: 'Php 15,000.00', cat: 'Trauma Care' },
-    { code: 'HSE-OM', title: 'HSE Offshore Medic Course', days: '14 Days', price: 'Php 30,000.00', cat: 'Offshore Safety' },
-    { code: 'BLS-ACLS', title: 'BLS / ACLS Course', days: '2 Days', price: 'Php 4,000.00', cat: 'Cardiac Life Support' },
-    { code: 'PALS', title: 'Pediatric Advanced Life Support (PALS)', days: '2 Days', price: 'Php 5,000.00', cat: 'Pediatric Care' },
-    { code: 'BLS', title: 'Basic Life Support (CPR & AED)', days: '1 Day', price: 'Php 2,000.00', cat: 'Core Certification' },
-    { code: 'MHW', title: 'Mental Health and Well-being', days: '1 Day', price: 'Php 3,000.00', cat: 'Workplace Health' },
-    { code: 'EMR', title: 'Emergency Medical Response (EMR)', days: '5 Days', price: 'Php 15,000.00', cat: 'Emergency Response' },
-    { code: 'BWSR', title: 'Basic Water Safety and Rescue', days: '3 Days', price: 'Php 6,000.00', cat: 'Water Rescue' },
-    { code: 'ICBP', title: 'Infection Control / Blood Borne Pathogen', days: '1 Day', price: 'Php 3,000.00', cat: 'Infection Control' },
-    { code: 'EMT-B', title: 'Emergency Medical Technician – Basic (EMT-B)', days: '30 Days', price: 'Php 30,000.00', cat: 'Pre-Hospital Care' },
-    { code: 'BWSD', title: 'Basic Wound Suturing and Dressing', days: '1 Day', price: 'Php 3,000.00', cat: 'Clinical Skills' },
-    { code: 'BFST', title: 'Basic Fire Safety Training', days: '1 Day', price: 'Php 3,000.00', cat: 'Fire & Safety' },
-    { code: 'SFAT', title: 'Standard First Aid Training', days: '1 Day', price: 'Php 2,000.00', cat: 'First Aid' },
-    { code: 'HARR', title: 'High Angle Rescue (Rope Rescue)', days: '3 Days', price: 'Php 10,000.00', cat: 'Technical Rescue' },
-    { code: 'EVOT', title: 'Transport for Emergency Vehicle Operation', days: '2 Days', price: 'Php 6,000.00', cat: 'Vehicle Operations' },
-    { code: 'DMERT', title: 'Disaster Management & Emergency Response', days: '1 Day', price: 'Php 4,000.00', cat: 'Disaster Readiness' },
-    { code: 'AETN', title: 'Accident and Emergency Trauma for Nurses', days: '2 Days', price: 'Php 3,500.00', cat: 'Nursing Trauma' },
-    { code: 'EEMT', title: 'Emergency Evacuation Management Training', days: '1 Day', price: 'Php 1,500.00', cat: 'Evacuation Safety' },
+    { code: 'AFA', title: 'Advanced First Aid (On-Site / Short Course)', days: 'On-Site', price: 'Php 3,000.00', cat: 'Nursing / Emergency Response' },
+    { code: 'PALS', title: 'Pediatric Advanced Life Support (On-Site / Short Course)', days: 'On-Site', price: 'Php 4,000.00', cat: 'Nursing / Emergency Response' },
+    { code: 'BLS-ACLS', title: 'Basic Life Support & ACLS (On-Site / Short Course)', days: 'On-Site', price: 'Php 4,000.00', cat: 'Nursing / Emergency Response' },
+    { code: 'BLS', title: 'Basic Life Support (CPR & AED) (On-Site / Training)', days: 'On-Site', price: 'Php 2,500.00', cat: 'Nursing / Emergency Response' },
+    { code: 'EMT-B', title: 'Emergency Medical Technician - Basic (On-Site / Training)', days: '280h + 400h', price: 'Php 30,000.00', cat: 'Emergency Response' },
+    { code: 'BLS-ONL', title: 'Basic Life Support (CPR & AED) - Online (Zoom)', days: 'Online Live', price: 'Php 2,500.00', cat: 'Nursing / Emergency Response' },
+    { code: 'BLS-ACLS-ONL', title: 'Basic Life Support & ACLS - Online (Zoom)', days: 'Online Live', price: 'Php 4,000.00', cat: 'Nursing / Emergency Response' },
+    { code: 'PALS-ONL', title: 'Pediatric Advanced Life Support - Online (Zoom)', days: 'Online Live', price: 'Php 4,000.00', cat: 'Nursing / Emergency Response' },
+    { code: 'AFA-ONL', title: 'Advanced First Aid - Online (Zoom)', days: 'Online Live', price: 'Php 3,000.00', cat: 'Nursing / Emergency Response' },
 ]
 
 const OFFICERS = [
