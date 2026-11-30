@@ -45,13 +45,22 @@ function validateQuestionPayload(body) {
     };
 }
 
+function handleQuizSaveError(res, error, fallbackMessage) {
+    console.error(fallbackMessage, error);
+    if (error?.name === "ValidationError") {
+        return res.status(400).json({ message: error.message || fallbackMessage });
+    }
+    return res.status(500).json({ message: fallbackMessage });
+}
+
 router.get("/my-results", verifyToken, async (req, res) => {
     try {
         const results = await QuizResult.find({ trainee: req.user.id })
             .populate("course", "code title trainingMode")
             .sort({ updatedAt: -1 });
         res.json({ results });
-    } catch {
+    } catch (error) {
+        console.error("Failed to load quiz results:", error);
         res.status(500).json({ message: "Failed to load quiz results." });
     }
 });
@@ -65,41 +74,101 @@ router.post("/:courseId/questions", verifyToken, requireRole("admin"), validateO
         if (!course) return res.status(404).json({ message: "Course not found." });
 
         course.quizQuestions.push(parsed.data);
-        await course.save();
+        course.markModified("quizQuestions");
+        await course.save({ validateModifiedOnly: true });
         res.status(201).json({ course });
-    } catch {
-        res.status(500).json({ message: "Failed to add quiz question." });
+    } catch (error) {
+        return handleQuizSaveError(res, error, "Failed to add quiz question.");
     }
 });
+
+async function updateQuestionByIndexHandler(req, res) {
+    try {
+        const parsed = validateQuestionPayload(req.body);
+        if (parsed.error) return res.status(400).json({ message: parsed.error });
+
+        const qIndex = Number(req.params.questionIndex);
+        if (!Number.isInteger(qIndex) || qIndex < 0) {
+            return res.status(400).json({ message: "Invalid question index." });
+        }
+
+        const course = await Course.findById(req.params.courseId);
+        if (!course) return res.status(404).json({ message: "Course not found." });
+
+        const target = course.quizQuestions[qIndex];
+        if (!target) return res.status(404).json({ message: "Quiz question not found." });
+
+        target.question = parsed.data.question;
+        target.options = parsed.data.options;
+        target.correctIndex = parsed.data.correctIndex;
+        target.points = parsed.data.points;
+        target.explanation = parsed.data.explanation;
+
+        course.markModified("quizQuestions");
+        await course.save({ validateModifiedOnly: true });
+        res.json({ course });
+    } catch (error) {
+        return handleQuizSaveError(res, error, "Failed to update quiz question.");
+    }
+}
+
+router.patch(
+    "/:courseId/questions/index/:questionIndex",
+    verifyToken,
+    requireRole("admin"),
+    validateObjectId("courseId"),
+    updateQuestionByIndexHandler
+);
+
+router.put(
+    "/:courseId/questions/index/:questionIndex",
+    verifyToken,
+    requireRole("admin"),
+    validateObjectId("courseId"),
+    updateQuestionByIndexHandler
+);
+
+async function updateQuestionByIdHandler(req, res) {
+    try {
+        const parsed = validateQuestionPayload(req.body);
+        if (parsed.error) return res.status(400).json({ message: parsed.error });
+
+        const course = await Course.findById(req.params.courseId);
+        if (!course) return res.status(404).json({ message: "Course not found." });
+
+        const target =
+            course.quizQuestions.id(req.params.questionId) ||
+            course.quizQuestions.find((q) => String(q._id) === req.params.questionId);
+        if (!target) return res.status(404).json({ message: "Quiz question not found." });
+
+        target.question = parsed.data.question;
+        target.options = parsed.data.options;
+        target.correctIndex = parsed.data.correctIndex;
+        target.points = parsed.data.points;
+        target.explanation = parsed.data.explanation;
+
+        course.markModified("quizQuestions");
+        await course.save({ validateModifiedOnly: true });
+        res.json({ course });
+    } catch (error) {
+        return handleQuizSaveError(res, error, "Failed to update quiz question.");
+    }
+}
 
 router.patch(
     "/:courseId/questions/:questionId",
     verifyToken,
     requireRole("admin"),
     validateObjectId("courseId", "questionId"),
-    async (req, res) => {
-        try {
-            const parsed = validateQuestionPayload(req.body);
-            if (parsed.error) return res.status(400).json({ message: parsed.error });
+    updateQuestionByIdHandler
+);
 
-            const course = await Course.findById(req.params.courseId);
-            if (!course) return res.status(404).json({ message: "Course not found." });
-
-            const target = course.quizQuestions.id(req.params.questionId);
-            if (!target) return res.status(404).json({ message: "Quiz question not found." });
-
-            target.question = parsed.data.question;
-            target.options = parsed.data.options;
-            target.correctIndex = parsed.data.correctIndex;
-            target.points = parsed.data.points;
-            target.explanation = parsed.data.explanation;
-
-            await course.save();
-            res.json({ course });
-        } catch {
-            res.status(500).json({ message: "Failed to update quiz question." });
-        }
-    }
+router.put(
+    "/:courseId/questions/:questionId",
+    verifyToken,
+    requireRole("admin"),
+    validateObjectId("courseId", "questionId"),
+    updateQuestionByIdHandler
 );
 
 router.patch("/:courseId/reorder", verifyToken, requireRole("admin"), validateObjectId("courseId"), async (req, res) => {
@@ -124,12 +193,41 @@ router.patch("/:courseId/reorder", verifyToken, requireRole("admin"), validateOb
 
         const [moved] = list.splice(fromIndex, 1);
         list.splice(toIndex, 0, moved);
-        await course.save();
+        course.markModified("quizQuestions");
+        await course.save({ validateModifiedOnly: true });
         res.json({ course });
-    } catch {
-        res.status(500).json({ message: "Failed to reorder quiz questions." });
+    } catch (error) {
+        return handleQuizSaveError(res, error, "Failed to reorder quiz questions.");
     }
 });
+
+router.delete(
+    "/:courseId/questions/index/:questionIndex",
+    verifyToken,
+    requireRole("admin"),
+    validateObjectId("courseId"),
+    async (req, res) => {
+        try {
+            const qIndex = Number(req.params.questionIndex);
+            if (!Number.isInteger(qIndex) || qIndex < 0) {
+                return res.status(400).json({ message: "Invalid question index." });
+            }
+
+            const course = await Course.findById(req.params.courseId);
+            if (!course) return res.status(404).json({ message: "Course not found." });
+            if (qIndex >= course.quizQuestions.length) {
+                return res.status(404).json({ message: "Quiz question not found." });
+            }
+
+            course.quizQuestions.splice(qIndex, 1);
+            course.markModified("quizQuestions");
+            await course.save({ validateModifiedOnly: true });
+            res.json({ course });
+        } catch (error) {
+            return handleQuizSaveError(res, error, "Failed to delete quiz question.");
+        }
+    }
+);
 
 router.delete(
     "/:courseId/questions/:questionId",
@@ -142,10 +240,11 @@ router.delete(
             if (!course) return res.status(404).json({ message: "Course not found." });
 
             course.quizQuestions = course.quizQuestions.filter((q) => String(q._id) !== req.params.questionId);
-            await course.save();
+            course.markModified("quizQuestions");
+            await course.save({ validateModifiedOnly: true });
             res.json({ course });
-        } catch {
-            res.status(500).json({ message: "Failed to delete quiz question." });
+        } catch (error) {
+            return handleQuizSaveError(res, error, "Failed to delete quiz question.");
         }
     }
 );
@@ -194,7 +293,8 @@ router.post("/:courseId/submit", verifyToken, validateObjectId("courseId"), asyn
         ).populate("course", "code title trainingMode");
 
         res.json({ result });
-    } catch {
+    } catch (error) {
+        console.error("Failed to submit quiz:", error);
         res.status(500).json({ message: "Failed to submit quiz." });
     }
 });

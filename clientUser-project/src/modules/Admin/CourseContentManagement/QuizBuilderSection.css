@@ -13,10 +13,21 @@
   margin-bottom: 0.75rem;
 }
 
+.qb-header > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .qb-header h3 {
   margin: 0;
   color: var(--olive);
   font-size: 1rem;
+}
+
+.qb-add-wrap {
+  margin-bottom: 1rem;
 }
 
 .qb-list {
@@ -36,6 +47,18 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+}
+
+.qb-item.is-editing {
+  padding: 0;
+  border: 2px solid #ed7a0e;
+  background: var(--surface);
+  box-shadow: 0 0 0 3px rgba(237, 122, 14, 0.14);
+}
+
+.qb-item.is-editing .qb-form {
+  border: none;
+  background: transparent;
 }
 
 .qb-item-top {

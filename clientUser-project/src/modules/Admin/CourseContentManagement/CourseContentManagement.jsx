@@ -194,7 +194,9 @@ export default function CourseContentManagement() {
 
                 <div className="academy-card-body">
                   <div className="academy-card-meta">
-                    <span>{c.modulesCount} Modules &bull; {total} Material{total === 1 ? '' : 's'}</span>
+                    <span>
+                      {c.modulesCount} Modules &bull; {total} Material{total === 1 ? '' : 's'} &bull; {c.quizQuestions?.length || 0} Quiz Q{(c.quizQuestions?.length || 0) === 1 ? '' : 's'}
+                    </span>
                     <span>{c.price ? `PHP ${Number(c.price).toLocaleString('en-PH', { minimumFractionDigits: 2 })}` : 'Free'}</span>
                   </div>
 
@@ -253,13 +255,29 @@ export default function CourseContentManagement() {
                   <li key={m._id} className="academy-material-item">
                     <div className="academy-material-info">
                       <strong>{m.title}</strong>
-                      <span className="portal-badge portal-badge-neutral" style={{ alignSelf: 'flex-start' }}>
-                        {m.format}
-                      </span>
+                      <div className="academy-material-meta">
+                        <span className="portal-badge portal-badge-neutral">
+                          {m.format}
+                        </span>
+                        {m.fileName && (
+                          <span className="academy-material-filename">{m.fileName}</span>
+                        )}
+                      </div>
                     </div>
-                    <a href={m.link} target="_blank" rel="noreferrer" className="portal-btn portal-btn-sm">
-                      Open
-                    </a>
+                    <div className="portal-actions-cell">
+                      <a href={m.link} target="_blank" rel="noreferrer" className="portal-btn portal-btn-sm">
+                        Open
+                      </a>
+                      {m.fileName && (
+                        <a
+                          href={m.link}
+                          download={m.fileName}
+                          className="portal-btn portal-btn-sm portal-btn-secondary"
+                        >
+                          Download
+                        </a>
+                      )}
+                    </div>
                   </li>
                 ))}
               </ul>
