@@ -22,7 +22,6 @@ function PortalLayout({ roleLabel, portalTitle, base, navItems }) {
                     </span>
                     <span>{portalTitle} Menu</span>
                 </button>
-                <span className="portal-mobile-role">{roleLabel}</span>
             </div>
 
             {drawerOpen && (
@@ -39,7 +38,6 @@ function PortalLayout({ roleLabel, portalTitle, base, navItems }) {
                 aria-label={`${roleLabel} navigation`}
             >
                 <div className="portal-sidebar-top">
-                    <span className="portal-role-badge">{roleLabel}</span>
                     <button
                         type="button"
                         className="portal-drawer-close"
