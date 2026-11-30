@@ -4,7 +4,7 @@ import CourseMaterialsSection from '../../../components/CourseMaterialsSection/C
 import QuizBuilderSection from './QuizBuilderSection'
 import '../../Trainee/ELearningPortal/ELearningPortal.css'
 
-const TRAINING_MODES = ['All', 'Office Training', 'Virtual Training', 'Group Training', '1-to-1 Training']
+const TRAINING_MODES = ['All', 'Office Training', 'Virtual Training']
 
 export default function CourseContentManagement() {
   const [courses, setCourses] = useState([])
@@ -118,8 +118,6 @@ export default function CourseContentManagement() {
             <select id="course-mode" value={trainingMode} onChange={(e) => setTrainingMode(e.target.value)}>
               <option>Office Training</option>
               <option>Virtual Training</option>
-              <option>Group Training</option>
-              <option>1-to-1 Training</option>
             </select>
           </div>
           <div className="portal-field">

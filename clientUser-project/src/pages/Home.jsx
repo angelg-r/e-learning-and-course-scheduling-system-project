@@ -36,18 +36,6 @@ const OFFERINGS = [
         detail: 'Attend hands-on classroom and skill assessments at Block 1 Lot 3 Beacon 2 Place, Inabong Naga Road, Pulang Lupa 2, Las Piñas City.',
     },
     {
-        id: 'inhouse',
-        icon: '👥',
-        label: 'In-House / Group',
-        detail: 'Book company or hospital onsite training anywhere in Luzon, Visayas, or Mindanao (minimum of 10 participants).',
-    },
-    {
-        id: 'oneonone',
-        icon: '🎯',
-        label: '1-to-1 Coaching',
-        detail: 'Focused instruction led by experienced nurses, EMT-Bs, and safety officers with international training backgrounds.',
-    },
-    {
         id: 'sim3d',
         icon: '🧭',
         label: '3D Simulator',

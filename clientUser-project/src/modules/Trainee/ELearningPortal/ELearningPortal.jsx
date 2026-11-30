@@ -5,7 +5,7 @@ import { useAuth } from '../../../context/authUtils'
 import InteractiveQuiz from './InteractiveQuiz'
 import './ELearningPortal.css'
 
-const TRAINING_MODES = ['All', 'Office Training', 'Virtual Training', 'Group Training', '1-to-1 Training']
+const TRAINING_MODES = ['All', 'Office Training', 'Virtual Training']
 
 export default function ELearningPortal() {
   const { user } = useAuth()

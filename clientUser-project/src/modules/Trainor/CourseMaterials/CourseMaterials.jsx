@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { apiFetch } from '../../../config/api'
 import '../../Trainee/ELearningPortal/ELearningPortal.css'
 
-const TRAINING_MODES = ['All', 'Office Training', 'Virtual Training', 'Group Training', '1-to-1 Training']
+const TRAINING_MODES = ['All', 'Office Training', 'Virtual Training']
 
 export default function CourseMaterials() {
   const [courses, setCourses] = useState([])

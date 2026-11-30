@@ -22,7 +22,7 @@ const courseSchema = new mongoose.Schema({
     title: { type: String, required: true, trim: true },
     trainingMode: {
         type: String,
-        enum: ["Office Training", "Virtual Training", "Group Training", "1-to-1 Training"],
+        enum: ["Office Training", "Virtual Training"],
         default: "Office Training"
     },
     modulesCount: { type: Number, default: 1, min: 1 },

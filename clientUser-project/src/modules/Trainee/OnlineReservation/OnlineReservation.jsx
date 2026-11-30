@@ -110,8 +110,6 @@ export default function OnlineReservation() {
             <select id="res-mode" value={trainingMode} onChange={(e) => setTrainingMode(e.target.value)}>
               <option>Office Training</option>
               <option>Virtual Training</option>
-              <option>Group Training</option>
-              <option>1-to-1 Training</option>
             </select>
           </div>
           <div className="portal-field">
