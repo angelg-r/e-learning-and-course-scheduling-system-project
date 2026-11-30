@@ -57,7 +57,30 @@ async function sendSms({ userId, to, message, event }) {
     let status = "queued";
     let providerResponse = "SMS provider not configured; logged locally.";
 
-    if (process.env.SEMAPHORE_API_KEY) {
+    if (process.env.TEXTBEE_API_KEY && process.env.TEXTBEE_DEVICE_ID) {
+        try {
+            const res = await fetch(
+                `https://api.textbee.dev/api/v1/gateway/devices/${encodeURIComponent(process.env.TEXTBEE_DEVICE_ID)}/send-sms`,
+                {
+                    method: "POST",
+                    headers: {
+                        "x-api-key": process.env.TEXTBEE_API_KEY,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        recipients: [to],
+                        message
+                    })
+                }
+            );
+            const body = await res.text();
+            status = res.ok ? "sent" : "failed";
+            providerResponse = body.slice(0, 300);
+        } catch (err) {
+            status = "failed";
+            providerResponse = err.message;
+        }
+    } else if (process.env.SEMAPHORE_API_KEY) {
         try {
             const res = await fetch("https://api.semaphore.co/api/v4/messages", {
                 method: "POST",

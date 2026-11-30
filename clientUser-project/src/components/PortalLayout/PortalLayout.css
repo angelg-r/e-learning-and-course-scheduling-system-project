@@ -467,11 +467,49 @@
         grid-template-columns: 1fr;
         gap: 1.25rem;
         min-height: auto;
+        padding-bottom: 5.5rem;
+    }
+
+    .portal-sidebar {
+        position: fixed;
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 90;
+        padding: 0.55rem 0.75rem calc(0.55rem + env(safe-area-inset-bottom, 0px));
+        border-radius: 0.9rem 0.9rem 0 0;
+        box-shadow: 0 -10px 28px rgba(39, 45, 16, 0.28);
+    }
+
+    .portal-role-badge,
+    .portal-sidebar-title,
+    .portal-user-meta {
+        display: none;
     }
 
     .portal-nav {
         flex-direction: row;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+        gap: 0.4rem;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .portal-nav::-webkit-scrollbar {
+        display: none;
+    }
+
+    .portal-nav a {
+        flex: 0 0 auto;
+        padding: 0.5rem 0.8rem;
+        font-size: 0.8rem;
+        white-space: nowrap;
+    }
+
+    .portal-nav a:hover {
+        transform: none;
     }
 
     .module-container {

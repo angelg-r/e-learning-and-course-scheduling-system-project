@@ -1,31 +1,42 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { apiFetch } from '../../config/api'
 
 export default function CourseMaterialsSection({ courses, setCourses, onError }) {
   const [selectedCourseId, setSelectedCourseId] = useState('')
   const [title, setTitle] = useState('')
   const [format, setFormat] = useState('PDF')
-  const [link, setLink] = useState('')
+  const [file, setFile] = useState(null)
+  const [uploading, setUploading] = useState(false)
   const [notice, setNotice] = useState('')
 
+  const fileInputRef = useRef(null)
   const activeCourseId = selectedCourseId || courses[0]?._id || ''
 
   const handleAddMaterial = async (event) => {
     event.preventDefault()
-    if (!activeCourseId) return
+    if (!activeCourseId || !file) return
     onError('')
     setNotice('')
+    setUploading(true)
     try {
+      const formData = new FormData()
+      formData.append('title', title)
+      formData.append('format', format)
+      formData.append('file', file)
+
       const data = await apiFetch(`/api/courses/${activeCourseId}/materials`, {
         method: 'POST',
-        body: JSON.stringify({ title, format, link }),
+        body: formData,
       })
       setCourses((prev) => prev.map((c) => (c._id === activeCourseId ? data.course : c)))
       setTitle('')
-      setLink('')
-      setNotice('Course material added!')
+      setFile(null)
+      if (fileInputRef.current) fileInputRef.current.value = ''
+      setNotice('Course material uploaded!')
     } catch (err) {
       onError(err.message)
+    } finally {
+      setUploading(false)
     }
   }
 
@@ -49,7 +60,7 @@ export default function CourseMaterialsSection({ courses, setCourses, onError })
   return (
     <>
       <h2 className="portal-section-title">Course Materials Management</h2>
-      <p className="portal-subtitle">Upload and manage self-paced learning links (PDF, Video, Slides) for each course.</p>
+      <p className="portal-subtitle">Upload PDF handouts, MP4/WebM training videos, or PowerPoint slides (max 50 MB) for each course.</p>
       {notice && <p className="portal-notice" role="status">{notice}</p>}
 
       <form className="portal-form" onSubmit={handleAddMaterial}>
@@ -87,20 +98,20 @@ export default function CourseMaterialsSection({ courses, setCourses, onError })
             </select>
           </div>
           <div className="portal-field">
-            <label htmlFor="admin-mat-link">Resource URL</label>
+            <label htmlFor="admin-mat-file">Upload File (.pdf, .mp4, .webm, .ppt, .pptx)</label>
             <input
-              id="admin-mat-link"
-              type="url"
-              placeholder="https://..."
-              value={link}
-              onChange={(e) => setLink(e.target.value)}
+              ref={fileInputRef}
+              id="admin-mat-file"
+              type="file"
+              accept=".pdf,.mp4,.webm,.ppt,.pptx"
+              onChange={(e) => setFile(e.target.files?.[0] || null)}
               required
             />
           </div>
         </div>
         <div className="portal-form-actions">
-          <button type="submit" className="portal-btn" disabled={!activeCourseId}>
-            Add Course Material
+          <button type="submit" className="portal-btn" disabled={!activeCourseId || !file || uploading}>
+            {uploading ? 'Uploading...' : 'Upload Course Material'}
           </button>
         </div>
       </form>
@@ -112,7 +123,7 @@ export default function CourseMaterialsSection({ courses, setCourses, onError })
               <th>Course</th>
               <th>Title</th>
               <th>Format</th>
-              <th>Link</th>
+              <th>File</th>
               <th>Action</th>
             </tr>
           </thead>
@@ -124,7 +135,7 @@ export default function CourseMaterialsSection({ courses, setCourses, onError })
                 <td>{m.courseTitle}</td>
                 <td><strong>{m.title}</strong></td>
                 <td><span className="portal-badge portal-badge-neutral">{m.format}</span></td>
-                <td><a href={m.link} target="_blank" rel="noreferrer">Open</a></td>
+                <td><a href={m.link} target="_blank" rel="noreferrer">{m.fileName || 'Open'}</a></td>
                 <td>
                   <button
                     type="button"

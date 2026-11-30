@@ -1,0 +1,39 @@
+.scroll-top-btn {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.5rem;
+  z-index: 95;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.85rem;
+  height: 2.85rem;
+  border: 1px solid rgba(253, 246, 228, 0.45);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ed7a0e 0%, #dc6803 100%);
+  color: var(--cream);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.scroll-top-btn:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #f58a24 0%, #ed7a0e 100%);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.34);
+}
+
+.scroll-top-btn:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .scroll-top-btn {
+    right: 0.9rem;
+    bottom: 5rem;
+  }
+}

@@ -4,10 +4,10 @@ import { apiFetch } from '../../../config/api'
 import './Simulator3D.css'
 
 const SCENARIO_STEPS = [
-  { id: 'mode', title: '1. Select CPR Mode', desc: 'Click inside the simulator, then press 1 (Standard CPR 30:2) or 2 (Hands-only CPR).' },
-  { id: 'beat', title: '2. Enable Metronome', desc: 'Press M to toggle the compression beat guide (target 100–120 compressions/min).' },
-  { id: 'compress', title: '3. Perform Chest Compressions', desc: 'Hold SPACE to push down and release to let the chest fully recoil.' },
-  { id: 'depth', title: '4. Maintain Target Depth', desc: 'Keep compression depth within 5–6 cm across all 3 cycles.' },
+  { id: 'mode', title: '1. Select CPR Mode', desc: 'Tap [1] Standard CPR (30:2) or [2] Hands-only CPR, or press 1 / 2 on keyboard.' },
+  { id: 'beat', title: '2. Enable Metronome', desc: 'Tap [M] Metronome (or press M) to turn on the compression beat guide.' },
+  { id: 'compress', title: '3. Perform Chest Compressions', desc: 'Press and hold Chest Compression (or SPACE) to push down, then release to recoil.' },
+  { id: 'breaths', title: '4. Rescue Breaths & Cycles', desc: 'When prompted in Standard CPR, tap [B] Rescue Breath (or press B) twice.' },
 ]
 
 const SIMULATOR_URL = '/3DSimulator/index.html'
@@ -18,6 +18,7 @@ export default function Simulator3D() {
   const [selectedCourseId, setSelectedCourseId] = useState(routeCourseId || '')
   const [completedSteps, setCompletedSteps] = useState([])
   const [reloadKey, setReloadKey] = useState(0)
+  const [compressing, setCompressing] = useState(false)
   const [error, setError] = useState('')
 
   const iframeRef = useRef(null)
@@ -58,6 +59,50 @@ export default function Simulator3D() {
     }
   }
 
+  const dispatchSimKey = (type, key, code, keyCode) => {
+    const frame = iframeRef.current
+    if (!frame) return
+    focusSimulator()
+    try {
+      const win = frame.contentWindow
+      const doc = frame.contentDocument
+      const canvas = doc?.getElementById('canvas')
+      const eventInit = {
+        key,
+        code,
+        keyCode,
+        which: keyCode,
+        bubbles: true,
+        cancelable: true,
+      }
+      if (canvas) canvas.dispatchEvent(new KeyboardEvent(type, eventInit))
+      if (doc) doc.dispatchEvent(new KeyboardEvent(type, eventInit))
+      if (win) win.dispatchEvent(new KeyboardEvent(type, eventInit))
+    } catch {
+      // Ignore cross-origin access errors
+    }
+  }
+
+  const tapSimKey = (key, code, keyCode) => {
+    dispatchSimKey('keydown', key, code, keyCode)
+    window.setTimeout(() => {
+      dispatchSimKey('keyup', key, code, keyCode)
+    }, 90)
+  }
+
+  const startCompression = (e) => {
+    e.preventDefault()
+    if (compressing) return
+    setCompressing(true)
+    dispatchSimKey('keydown', ' ', 'Space', 32)
+  }
+
+  const endCompression = () => {
+    if (!compressing) return
+    setCompressing(false)
+    dispatchSimKey('keyup', ' ', 'Space', 32)
+  }
+
   const handleFullscreen = () => {
     const el = iframeRef.current
     if (!el) return
@@ -73,7 +118,7 @@ export default function Simulator3D() {
     <section className="module-container">
       <h1>3D CPR Training Simulator</h1>
       <p className="portal-subtitle">
-        Interactive Godot 3D CPR simulation workspace for practicing compression rate, depth, and timing.
+        Interactive Godot 3D CPR simulation workspace for practicing compression rate, depth, and timing on any device.
       </p>
       {error && <p className="portal-notice portal-notice-error">{error}</p>}
 
@@ -147,11 +192,56 @@ export default function Simulator3D() {
             onLoad={focusSimulator}
           />
 
+          <div className="sim3d-touch-pad" aria-label="On-screen simulator controls for phone and tablet">
+            <div className="sim3d-touch-row">
+              <button
+                type="button"
+                className="sim3d-touch-btn"
+                onClick={() => tapSimKey('1', 'Digit1', 49)}
+              >
+                [1] Standard CPR (30:2)
+              </button>
+              <button
+                type="button"
+                className="sim3d-touch-btn"
+                onClick={() => tapSimKey('2', 'Digit2', 50)}
+              >
+                [2] Hands-Only CPR
+              </button>
+              <button
+                type="button"
+                className="sim3d-touch-btn"
+                onClick={() => tapSimKey('m', 'KeyM', 77)}
+              >
+                [M] Metronome
+              </button>
+              <button
+                type="button"
+                className="sim3d-touch-btn"
+                onClick={() => tapSimKey('b', 'KeyB', 66)}
+              >
+                [B] Rescue Breath
+              </button>
+            </div>
+            <button
+              type="button"
+              className={`sim3d-compress-btn ${compressing ? 'is-pressed' : ''}`}
+              onPointerDown={startCompression}
+              onPointerUp={endCompression}
+              onPointerLeave={endCompression}
+              onPointerCancel={endCompression}
+              onContextMenu={(e) => e.preventDefault()}
+            >
+              {compressing ? 'Pushing Chest Down... Release to Recoil' : 'HOLD HERE: Chest Compression (SPACE)'}
+            </button>
+          </div>
+
           <div className="sim3d-viewport-hint">
-            <strong>Controls (click inside the simulator first):</strong>{' '}
-            <kbd className="sim3d-kbd">1</kbd> Standard CPR (30:2) &middot;{' '}
-            <kbd className="sim3d-kbd">2</kbd> Hands-only CPR &middot;{' '}
-            <kbd className="sim3d-kbd">Hold SPACE</kbd> Push down / Release &middot;{' '}
+            <strong>Keyboard (PC/Laptop):</strong>{' '}
+            <kbd className="sim3d-kbd">1</kbd> Standard CPR &middot;{' '}
+            <kbd className="sim3d-kbd">2</kbd> Hands-only &middot;{' '}
+            <kbd className="sim3d-kbd">Hold SPACE</kbd> Compress &middot;{' '}
+            <kbd className="sim3d-kbd">B</kbd> Breath &middot;{' '}
             <kbd className="sim3d-kbd">M</kbd> Metronome
           </div>
         </div>

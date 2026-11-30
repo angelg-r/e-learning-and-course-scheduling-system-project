@@ -59,6 +59,61 @@
   font-weight: 700;
 }
 
+.sim3d-touch-pad {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border-warm);
+  background: var(--beige);
+}
+
+.sim3d-touch-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.45rem;
+}
+
+.sim3d-touch-btn {
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border-warm);
+  border-radius: 0.5rem;
+  background: var(--cream);
+  color: var(--olive);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.sim3d-touch-btn:active {
+  background: var(--olive);
+  color: var(--cream);
+}
+
+.sim3d-compress-btn {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border: 1px solid #f79b3c;
+  border-radius: 0.6rem;
+  background: linear-gradient(135deg, #ed7a0e 0%, #dc6803 100%);
+  color: var(--cream);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 80ms ease, filter 80ms ease;
+}
+
+.sim3d-compress-btn.is-pressed,
+.sim3d-compress-btn:active {
+  transform: scale(0.985);
+  filter: brightness(0.92);
+}
+
 .sim3d-viewport-hint {
   margin: 0;
   padding: 0.55rem 1rem;

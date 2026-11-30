@@ -3,9 +3,11 @@ import ContactGRTI from './pages/Contact'
 import HomeGRTI from './pages/Home'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import ForgotPassword from './pages/ForgotPassword'
 import { Navigate, Route, Routes } from 'react-router'
 import SiteHeader from './components/SiteHeader/SiteHeader'
 import SiteFooter from './components/SiteFooter/SiteFooter'
+import ScrollToTopButton from './components/ScrollToTopButton/ScrollToTopButton'
 import PortalLayout from './components/PortalLayout/PortalLayout'
 import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
@@ -99,6 +101,7 @@ function App() {
             <Route path="goodrespondertraininginstitute/contact" element={<ContactGRTI />} />
             <Route path="goodrespondertraininginstitute/login" element={<Login />} />
             <Route path="goodrespondertraininginstitute/register" element={<Register />} />
+            <Route path="goodrespondertraininginstitute/forgot-password" element={<ForgotPassword />} />
 
             {roleRoutes.map(({ role, base, roleLabel, portalTitle, defaultChild, children }) => (
               <Route key={base} element={<ProtectedRoute allowedRoles={[role]} />}>
@@ -130,6 +133,7 @@ function App() {
         </main>
 
         <SiteFooter />
+        <ScrollToTopButton />
       </div>
     </AuthProvider>
   )

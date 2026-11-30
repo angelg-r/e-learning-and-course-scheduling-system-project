@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { apiFetch } from '../config/api'
 import './ContentSections.css'
 
 const CONTACT_CARDS = [
@@ -46,15 +47,28 @@ const Contact = () => {
     const [courseInterest, setCourseInterest] = useState(COURSE_OPTIONS[0])
     const [message, setMessage] = useState('')
     const [submitted, setSubmitted] = useState('')
+    const [error, setError] = useState('')
+    const [sending, setSending] = useState(false)
 
-    const handleInquiry = (event) => {
+    const handleInquiry = async (event) => {
         event.preventDefault()
-        setSubmitted(
-            `Thank you, ${fullName}! Your inquiry for ${courseInterest} has been recorded. You may also reach GRTI directly at +63-916-711-64-12 or 09562242221.`
-        )
-        setFullName('')
-        setEmail('')
-        setMessage('')
+        setSending(true)
+        setSubmitted('')
+        setError('')
+        try {
+            const data = await apiFetch('/api/contact', {
+                method: 'POST',
+                body: JSON.stringify({ fullName, email, courseInterest, message }),
+            })
+            setSubmitted(data.message)
+            setFullName('')
+            setEmail('')
+            setMessage('')
+        } catch (err) {
+            setError(err.message || 'Failed to send inquiry. Please try again.')
+        } finally {
+            setSending(false)
+        }
     }
 
     return (
@@ -96,6 +110,9 @@ const Contact = () => {
 
                         {submitted && (
                             <p className="portal-notice" role="status">{submitted}</p>
+                        )}
+                        {error && (
+                            <p className="portal-notice portal-notice-error" role="alert">{error}</p>
                         )}
 
                         <form className="portal-form" style={{ marginBottom: 0 }} onSubmit={handleInquiry}>
@@ -145,8 +162,8 @@ const Contact = () => {
                                 </div>
                             </div>
                             <div className="portal-form-actions">
-                                <button type="submit" className="portal-btn">
-                                    Send Inquiry
+                                <button type="submit" className="portal-btn" disabled={sending}>
+                                    {sending ? 'Sending...' : 'Send Inquiry'}
                                 </button>
                             </div>
                         </form>

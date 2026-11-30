@@ -117,6 +117,12 @@ function Login() {
                     )}
 
                     <p className="auth-switch-link">
+                        <Link to="/goodrespondertraininginstitute/forgot-password">
+                            Forgot your password?
+                        </Link>
+                    </p>
+
+                    <p className="auth-switch-link">
                         New to GRTI?{' '}
                         <Link to="/goodrespondertraininginstitute/register">
                             Create a Trainee Account

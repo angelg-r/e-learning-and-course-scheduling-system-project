@@ -4,6 +4,8 @@ const materialSchema = new mongoose.Schema({
     title: { type: String, required: true, trim: true },
     format: { type: String, enum: ["PDF", "Video", "Slides"], default: "PDF" },
     link: { type: String, required: true, trim: true },
+    fileName: { type: String, trim: true },
+    mimeType: { type: String, trim: true },
     uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" }
 }, { timestamps: true });
 

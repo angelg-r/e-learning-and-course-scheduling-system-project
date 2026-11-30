@@ -16,6 +16,7 @@ const reservationRoutes = require("./routes/reservations");
 const availabilityRoutes = require("./routes/availability");
 const progressRoutes = require("./routes/progress");
 const notificationRoutes = require("./routes/notifications");
+const contactRoutes = require("./routes/contact");
 
 if (!process.env.MONGO_URI || !process.env.JWT_SECRET) {
     console.error("FATAL: MONGO_URI and JWT_SECRET must be set in environment variables.");
@@ -25,8 +26,10 @@ if (!process.env.MONGO_URI || !process.env.JWT_SECRET) {
 const app = express();
 app.set("trust proxy", 1);
 
-// Security headers
-app.use(helmet());
+// Security headers (allow cross-origin embedding/opening of uploaded PDFs & videos)
+app.use(helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" }
+}));
 
 // CORS allowlist
 const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
@@ -79,6 +82,8 @@ app.use("/api/reservations", reservationRoutes);
 app.use("/api/availability", availabilityRoutes);
 app.use("/api/progress", progressRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/contact", contactRoutes);
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // Test backend
 app.get("/", (_req, res) => {
@@ -90,8 +95,11 @@ app.use((err, _req, res, _next) => {
     if (err.message === "Not allowed by CORS") {
         return res.status(403).json({ message: "CORS origin not allowed." });
     }
-    if (err.type === "entity.too.large") {
-        return res.status(413).json({ message: "Request payload too large." });
+    if (err.type === "entity.too.large" || err.code === "LIMIT_FILE_SIZE") {
+        return res.status(413).json({ message: "Uploaded file or payload is too large (max 50 MB)." });
+    }
+    if (err.message && err.message.includes("Only .pdf, .mp4")) {
+        return res.status(400).json({ message: err.message });
     }
     console.error("Unhandled server error:", err);
     return res.status(500).json({ message: "Internal server error." });

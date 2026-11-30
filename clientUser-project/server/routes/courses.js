@@ -1,9 +1,41 @@
 const express = require("express");
+const fs = require("fs");
+const path = require("path");
+const multer = require("multer");
 const Course = require("../models/Course");
 const { verifyToken, requireRole } = require("../middleware/authMiddleware");
 const { validateObjectId, isNonEmptyString, isSafeUrl } = require("../utils/security");
 
 const router = express.Router();
+
+const uploadDir = path.join(__dirname, "..", "uploads", "materials");
+fs.mkdirSync(uploadDir, { recursive: true });
+
+const ALLOWED_EXTENSIONS = new Set([".pdf", ".mp4", ".webm", ".ppt", ".pptx"]);
+
+const storage = multer.diskStorage({
+    destination: (_req, _file, cb) => {
+        fs.mkdirSync(uploadDir, { recursive: true });
+        cb(null, uploadDir);
+    },
+    filename: (_req, file, cb) => {
+        const ext = path.extname(file.originalname).toLowerCase();
+        const base = path.basename(file.originalname, ext).replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 60);
+        cb(null, `${Date.now()}-${base || "material"}${ext}`);
+    }
+});
+
+const upload = multer({
+    storage,
+    limits: { fileSize: 50 * 1024 * 1024 }, // 50 MB max
+    fileFilter: (_req, file, cb) => {
+        const ext = path.extname(file.originalname).toLowerCase();
+        if (!ALLOWED_EXTENSIONS.has(ext)) {
+            return cb(new Error("Only .pdf, .mp4, .webm, .ppt, and .pptx files are allowed."));
+        }
+        return cb(null, true);
+    }
+});
 
 router.get("/", verifyToken, async (_req, res) => {
     try {
@@ -44,28 +76,53 @@ router.delete("/:id", verifyToken, requireRole("admin"), validateObjectId("id"),
     }
 });
 
-router.post("/:id/materials", verifyToken, requireRole("admin"), validateObjectId("id"), async (req, res) => {
-    try {
-        const { title, format, link } = req.body;
-        if (!isNonEmptyString(title, 150) || !isSafeUrl(link)) {
-            return res.status(400).json({ message: "A valid material title and http(s) link are required." });
+router.post(
+    "/:id/materials",
+    verifyToken,
+    requireRole("admin"),
+    validateObjectId("id"),
+    upload.single("file"),
+    async (req, res) => {
+        try {
+            const { title, format, link } = req.body;
+            if (!isNonEmptyString(title, 150)) {
+                return res.status(400).json({ message: "A valid material title is required." });
+            }
+
+            let materialLink = "";
+            let fileName = "";
+            let mimeType = "";
+
+            if (req.file) {
+                materialLink = `${req.protocol}://${req.get("host")}/uploads/materials/${req.file.filename}`;
+                fileName = req.file.originalname;
+                mimeType = req.file.mimetype;
+            } else if (isSafeUrl(link)) {
+                materialLink = link.trim();
+            } else {
+                return res.status(400).json({
+                    message: "Please upload a .pdf, .mp4, .webm, or .ppt/.pptx file."
+                });
+            }
+
+            const course = await Course.findById(req.params.id);
+            if (!course) return res.status(404).json({ message: "Course not found." });
+
+            course.materials.unshift({
+                title: title.trim(),
+                format: typeof format === "string" ? format.trim() : undefined,
+                link: materialLink,
+                fileName: fileName || undefined,
+                mimeType: mimeType || undefined,
+                uploadedBy: req.user.id
+            });
+            await course.save();
+            res.status(201).json({ course });
+        } catch (error) {
+            res.status(400).json({ message: error.message || "Failed to add material." });
         }
-
-        const course = await Course.findById(req.params.id);
-        if (!course) return res.status(404).json({ message: "Course not found." });
-
-        course.materials.unshift({
-            title: title.trim(),
-            format: typeof format === "string" ? format.trim() : undefined,
-            link: link.trim(),
-            uploadedBy: req.user.id
-        });
-        await course.save();
-        res.status(201).json({ course });
-    } catch (error) {
-        res.status(400).json({ message: error.message || "Failed to add material." });
     }
-});
+);
 
 router.delete(
     "/:id/materials/:materialId",
@@ -76,6 +133,13 @@ router.delete(
         try {
             const course = await Course.findById(req.params.id);
             if (!course) return res.status(404).json({ message: "Course not found." });
+
+            const target = course.materials.find((m) => String(m._id) === req.params.materialId);
+            if (target?.link && target.link.includes("/uploads/materials/")) {
+                const storedName = path.basename(target.link.split("?")[0]);
+                const filePath = path.join(uploadDir, storedName);
+                fs.promises.unlink(filePath).catch(() => null);
+            }
 
             course.materials = course.materials.filter((m) => String(m._id) !== req.params.materialId);
             await course.save();
