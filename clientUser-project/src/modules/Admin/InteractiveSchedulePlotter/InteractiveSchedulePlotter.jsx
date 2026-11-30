@@ -23,6 +23,7 @@ export default function InteractiveSchedulePlotter() {
   const [date, setDate] = useState('')
   const [slot, setSlot] = useState('09:00 AM - 12:00 PM')
   const [maxSlots, setMaxSlots] = useState(15)
+  const [editingId, setEditingId] = useState('')
 
   const [viewMonth, setViewMonth] = useState(() => {
     const now = new Date()
@@ -77,6 +78,23 @@ export default function InteractiveSchedulePlotter() {
     (r) => r.status === 'Approved' && (r.slot === 'Full Day' || r.slot === slot)
   )
 
+  const startEdit = (s) => {
+    setEditingId(s._id)
+    setCourse(s.course?._id || s.course || '')
+    setTrainor(s.trainor?._id || s.trainor || '')
+    setVenue(s.venue?._id || s.venue || '')
+    setDate(s.date || '')
+    setSlot(s.slot || '09:00 AM - 12:00 PM')
+    setMaxSlots(s.maxSlots || 15)
+    setNotice('')
+    setError('')
+  }
+
+  const cancelEdit = () => {
+    setEditingId('')
+    setDate('')
+  }
+
   const handlePlot = async (event) => {
     event.preventDefault()
     setNotice('')
@@ -86,13 +104,24 @@ export default function InteractiveSchedulePlotter() {
       return
     }
     try {
-      const data = await apiFetch('/api/schedules', {
-        method: 'POST',
-        body: JSON.stringify({ course, trainor, venue, date, slot, maxSlots: Number(maxSlots) }),
-      })
-      setSchedules((prev) => [...prev, data.schedule])
-      setDate('')
-      setNotice('Schedule plotted and trainor notified!')
+      if (editingId) {
+        const data = await apiFetch(`/api/schedules/${editingId}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ course, trainor, venue, date, slot, maxSlots: Number(maxSlots) }),
+        })
+        setSchedules((prev) => prev.map((s) => (s._id === editingId ? data.schedule : s)))
+        setEditingId('')
+        setDate('')
+        setNotice('Schedule updated!')
+      } else {
+        const data = await apiFetch('/api/schedules', {
+          method: 'POST',
+          body: JSON.stringify({ course, trainor, venue, date, slot, maxSlots: Number(maxSlots) }),
+        })
+        setSchedules((prev) => [...prev, data.schedule])
+        setDate('')
+        setNotice('Schedule plotted and trainor notified!')
+      }
     } catch (err) {
       setError(err.message)
     }
@@ -288,8 +317,13 @@ export default function InteractiveSchedulePlotter() {
             className="portal-btn"
             disabled={!course || !trainor || !venue || !date || isSelectedBlocked}
           >
-            Plot Schedule
+            {editingId ? 'Save Schedule Changes' : 'Plot Schedule'}
           </button>
+          {editingId && (
+            <button type="button" className="portal-btn portal-btn-secondary" onClick={cancelEdit}>
+              Cancel Edit
+            </button>
+          )}
         </div>
       </form>
 
@@ -316,7 +350,10 @@ export default function InteractiveSchedulePlotter() {
                 <td>{s.venue?.name || 'Venue'}</td>
                 <td>{s.date} ({s.slot})</td>
                 <td>{s.reservedCount || 0} / {s.maxSlots}</td>
-                <td>
+                <td className="portal-actions-cell">
+                  <button type="button" className="portal-btn portal-btn-sm portal-btn-secondary" onClick={() => startEdit(s)}>
+                    Edit
+                  </button>
                   <button type="button" className="portal-btn portal-btn-sm portal-btn-danger" onClick={() => handleDelete(s._id)}>
                     Delete
                   </button>

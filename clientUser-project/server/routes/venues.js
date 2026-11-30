@@ -33,6 +33,28 @@ router.post("/", verifyToken, requireRole("admin"), async (req, res) => {
     }
 });
 
+router.patch("/:id", verifyToken, requireRole("admin"), validateObjectId("id"), async (req, res) => {
+    try {
+        const { name, location, capacity } = req.body;
+        if (!isNonEmptyString(name, 120) || !isNonEmptyString(location, 150)) {
+            return res.status(400).json({ message: "Venue name and location are required." });
+        }
+        const venue = await Venue.findByIdAndUpdate(
+            req.params.id,
+            {
+                name: name.trim(),
+                location: location.trim(),
+                capacity: Number(capacity)
+            },
+            { new: true, runValidators: true }
+        );
+        if (!venue) return res.status(404).json({ message: "Venue not found." });
+        res.json({ venue });
+    } catch (error) {
+        res.status(400).json({ message: error.message || "Could not update venue." });
+    }
+});
+
 router.patch("/:id/status", verifyToken, requireRole("admin"), validateObjectId("id"), async (req, res) => {
     try {
         const venue = await Venue.findById(req.params.id);

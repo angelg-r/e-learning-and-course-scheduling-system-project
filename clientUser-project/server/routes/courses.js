@@ -66,6 +66,31 @@ router.post("/", verifyToken, requireRole("admin"), async (req, res) => {
     }
 });
 
+router.patch("/:id", verifyToken, requireRole("admin"), validateObjectId("id"), async (req, res) => {
+    try {
+        const { code, title, trainingMode, modulesCount, price } = req.body;
+        if (!isNonEmptyString(code, 40) || !isNonEmptyString(title, 150)) {
+            return res.status(400).json({ message: "Course code and title are required." });
+        }
+
+        const updated = await Course.findByIdAndUpdate(
+            req.params.id,
+            {
+                code: code.trim(),
+                title: title.trim(),
+                trainingMode: typeof trainingMode === "string" ? trainingMode.trim() : undefined,
+                modulesCount: Number.isFinite(Number(modulesCount)) ? Number(modulesCount) : undefined,
+                price: Number.isFinite(Number(price)) && Number(price) >= 0 ? Number(price) : 0
+            },
+            { new: true, runValidators: true }
+        );
+        if (!updated) return res.status(404).json({ message: "Course not found." });
+        res.json({ course: updated });
+    } catch (error) {
+        res.status(400).json({ message: error.message || "Could not update course." });
+    }
+});
+
 router.delete("/:id", verifyToken, requireRole("admin"), validateObjectId("id"), async (req, res) => {
     try {
         const deleted = await Course.findByIdAndDelete(req.params.id);

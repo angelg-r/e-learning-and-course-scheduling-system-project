@@ -34,6 +34,7 @@ import CourseContentManagement from './modules/Admin/CourseContentManagement/Cou
 import VenueManagement from './modules/Admin/VenueManagement/VenueManagement'
 import InteractiveSchedulePlotter from './modules/Admin/InteractiveSchedulePlotter/InteractiveSchedulePlotter'
 import ReservationManagement from './modules/Admin/ReservationManagement/ReservationManagement'
+import ContactInquiries from './modules/Admin/ContactInquiries/ContactInquiries'
 import DatabaseBackupMaintenance from './modules/Admin/DatabaseBackupMaintenance/DatabaseBackupMaintenance'
 
 const roleRoutes = [
@@ -79,6 +80,7 @@ const roleRoutes = [
       { path: 'venues', label: 'Venue Management', element: <VenueManagement /> },
       { path: 'schedule-plotter', label: 'Schedule Plotter', element: <InteractiveSchedulePlotter /> },
       { path: 'reservations', label: 'Reservations', element: <ReservationManagement /> },
+      { path: 'inquiries', label: 'Contact Inquiries', element: <ContactInquiries /> },
       { path: 'maintenance', label: 'Backup & Maintenance', element: <DatabaseBackupMaintenance /> },
     ],
   },

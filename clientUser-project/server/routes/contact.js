@@ -1,7 +1,7 @@
 const express = require("express");
 const ContactInquiry = require("../models/ContactInquiry");
 const { verifyToken, requireRole } = require("../middleware/authMiddleware");
-const { isNonEmptyString, isValidEmail } = require("../utils/security");
+const { validateObjectId, isNonEmptyString, isValidEmail } = require("../utils/security");
 const { sendEmail } = require("../utils/notifications");
 
 const router = express.Router();
@@ -60,6 +60,28 @@ router.get("/", verifyToken, requireRole("admin"), async (_req, res) => {
         res.json({ inquiries });
     } catch {
         res.status(500).json({ message: "Failed to load inquiries." });
+    }
+});
+
+router.patch("/:id/status", verifyToken, requireRole("admin"), validateObjectId("id"), async (req, res) => {
+    try {
+        const inquiry = await ContactInquiry.findById(req.params.id);
+        if (!inquiry) return res.status(404).json({ message: "Inquiry not found." });
+        inquiry.status = inquiry.status === "New" ? "Reviewed" : "New";
+        await inquiry.save();
+        res.json({ inquiry });
+    } catch {
+        res.status(500).json({ message: "Failed to update inquiry status." });
+    }
+});
+
+router.delete("/:id", verifyToken, requireRole("admin"), validateObjectId("id"), async (req, res) => {
+    try {
+        const deleted = await ContactInquiry.findByIdAndDelete(req.params.id);
+        if (!deleted) return res.status(404).json({ message: "Inquiry not found." });
+        res.json({ message: "Inquiry deleted." });
+    } catch {
+        res.status(500).json({ message: "Failed to delete inquiry." });
     }
 });
 

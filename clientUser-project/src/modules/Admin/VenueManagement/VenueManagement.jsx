@@ -3,9 +3,11 @@ import { apiFetch } from '../../../config/api'
 
 export default function VenueManagement() {
   const [venues, setVenues] = useState([])
+  const [editingId, setEditingId] = useState('')
   const [name, setName] = useState('')
   const [location, setLocation] = useState('')
   const [capacity, setCapacity] = useState(20)
+  const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -16,17 +18,44 @@ export default function VenueManagement() {
     return () => { active = false }
   }, [])
 
-  const handleAdd = async (event) => {
+  const resetForm = () => {
+    setEditingId('')
+    setName('')
+    setLocation('')
+    setCapacity(20)
+  }
+
+  const startEdit = (v) => {
+    setEditingId(v._id)
+    setName(v.name)
+    setLocation(v.location)
+    setCapacity(v.capacity)
+    setNotice('')
+    setError('')
+  }
+
+  const handleSubmit = async (event) => {
     event.preventDefault()
     setError('')
+    setNotice('')
     try {
-      const data = await apiFetch('/api/venues', {
-        method: 'POST',
-        body: JSON.stringify({ name, location, capacity: Number(capacity) }),
-      })
-      setVenues((prev) => [data.venue, ...prev])
-      setName('')
-      setLocation('')
+      if (editingId) {
+        const data = await apiFetch(`/api/venues/${editingId}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ name, location, capacity: Number(capacity) }),
+        })
+        setVenues((prev) => prev.map((v) => (v._id === editingId ? data.venue : v)))
+        setNotice('Venue updated!')
+        resetForm()
+      } else {
+        const data = await apiFetch('/api/venues', {
+          method: 'POST',
+          body: JSON.stringify({ name, location, capacity: Number(capacity) }),
+        })
+        setVenues((prev) => [data.venue, ...prev])
+        setNotice('Venue added!')
+        resetForm()
+      }
     } catch (err) {
       setError(err.message)
     }
@@ -45,6 +74,7 @@ export default function VenueManagement() {
     try {
       await apiFetch(`/api/venues/${id}`, { method: 'DELETE' })
       setVenues((prev) => prev.filter((item) => item._id !== id))
+      if (editingId === id) resetForm()
     } catch (err) {
       setError(err.message)
     }
@@ -53,10 +83,11 @@ export default function VenueManagement() {
   return (
     <section className="module-container">
       <h1>Venue Management</h1>
-      <p className="portal-subtitle">Register physical training rooms and virtual classrooms.</p>
+      <p className="portal-subtitle">Register, edit, and manage physical training rooms and virtual classrooms.</p>
+      {notice && <p className="portal-notice" role="status">{notice}</p>}
       {error && <p className="portal-notice portal-notice-error">{error}</p>}
 
-      <form className="portal-form" onSubmit={handleAdd}>
+      <form className="portal-form" onSubmit={handleSubmit}>
         <div className="portal-form-grid">
           <div className="portal-field">
             <label htmlFor="venue-name">Venue / Room Name</label>
@@ -72,7 +103,12 @@ export default function VenueManagement() {
           </div>
         </div>
         <div className="portal-form-actions">
-          <button type="submit" className="portal-btn">Add Venue</button>
+          <button type="submit" className="portal-btn">{editingId ? 'Save Venue Changes' : 'Add Venue'}</button>
+          {editingId && (
+            <button type="button" className="portal-btn portal-btn-secondary" onClick={resetForm}>
+              Cancel Edit
+            </button>
+          )}
         </div>
       </form>
 
@@ -101,6 +137,9 @@ export default function VenueManagement() {
                   </span>
                 </td>
                 <td className="portal-actions-cell">
+                  <button type="button" className="portal-btn portal-btn-sm portal-btn-secondary" onClick={() => startEdit(v)}>
+                    Edit
+                  </button>
                   <button type="button" className="portal-btn portal-btn-sm portal-btn-secondary" onClick={() => toggleStatus(v._id)}>
                     Toggle Status
                   </button>

@@ -7,6 +7,7 @@ const TRAINING_MODES = ['All', 'Office Training', 'Virtual Training', 'Group Tra
 
 export default function CourseContentManagement() {
   const [courses, setCourses] = useState([])
+  const [editingId, setEditingId] = useState('')
   const [code, setCode] = useState('')
   const [title, setTitle] = useState('')
   const [trainingMode, setTrainingMode] = useState('Office Training')
@@ -15,6 +16,12 @@ export default function CourseContentManagement() {
   const [search, setSearch] = useState('')
   const [modeFilter, setModeFilter] = useState('All')
   const [activeCourseId, setActiveCourseId] = useState('')
+  const [quizQuestion, setQuizQuestion] = useState('')
+  const [quizOptA, setQuizOptA] = useState('')
+  const [quizOptB, setQuizOptB] = useState('')
+  const [quizOptC, setQuizOptC] = useState('')
+  const [quizCorrect, setQuizCorrect] = useState(0)
+  const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -25,17 +32,80 @@ export default function CourseContentManagement() {
     return () => { active = false }
   }, [])
 
+  const resetCourseForm = () => {
+    setEditingId('')
+    setCode('')
+    setTitle('')
+    setTrainingMode('Office Training')
+    setModulesCount(3)
+    setPrice(2500)
+  }
+
+  const startEditCourse = (c) => {
+    setEditingId(c._id)
+    setCode(c.code)
+    setTitle(c.title)
+    setTrainingMode(c.trainingMode || 'Office Training')
+    setModulesCount(c.modulesCount || 1)
+    setPrice(c.price || 0)
+    setNotice('')
+    setError('')
+  }
+
   const handleAdd = async (event) => {
     event.preventDefault()
     setError('')
+    setNotice('')
     try {
-      const data = await apiFetch('/api/courses', {
+      const payload = { code, title, trainingMode, modulesCount: Number(modulesCount), price: Number(price) }
+      if (editingId) {
+        const data = await apiFetch(`/api/courses/${editingId}`, {
+          method: 'PATCH',
+          body: JSON.stringify(payload),
+        })
+        setCourses((prev) => prev.map((c) => (c._id === editingId ? data.course : c)))
+        setNotice('Course updated!')
+        resetCourseForm()
+      } else {
+        const data = await apiFetch('/api/courses', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        })
+        setCourses((prev) => [data.course, ...prev])
+        setNotice('Course added!')
+        resetCourseForm()
+      }
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  const handleAddQuizQuestion = async (event) => {
+    event.preventDefault()
+    if (!activeCourseId) return
+    setError('')
+    try {
+      const options = [quizOptA, quizOptB, quizOptC].map((o) => o.trim()).filter(Boolean)
+      const data = await apiFetch(`/api/quizzes/${activeCourseId}/questions`, {
         method: 'POST',
-        body: JSON.stringify({ code, title, trainingMode, modulesCount: Number(modulesCount), price: Number(price) }),
+        body: JSON.stringify({ question: quizQuestion, options, correctIndex: Number(quizCorrect) }),
       })
-      setCourses((prev) => [data.course, ...prev])
-      setCode('')
-      setTitle('')
+      setCourses((prev) => prev.map((c) => (c._id === activeCourseId ? data.course : c)))
+      setQuizQuestion('')
+      setQuizOptA('')
+      setQuizOptB('')
+      setQuizOptC('')
+      setQuizCorrect(0)
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  const handleDeleteQuizQuestion = async (courseId, questionId) => {
+    setError('')
+    try {
+      const data = await apiFetch(`/api/quizzes/${courseId}/questions/${questionId}`, { method: 'DELETE' })
+      setCourses((prev) => prev.map((c) => (c._id === courseId ? data.course : c)))
     } catch (err) {
       setError(err.message)
     }
@@ -64,7 +134,8 @@ export default function CourseContentManagement() {
   return (
     <section className="module-container">
       <h1>Course &amp; Self-Paced Content Management</h1>
-      <p className="portal-subtitle">Create training courses, browse the course catalog, and manage self-paced materials.</p>
+      <p className="portal-subtitle">Create, edit, and manage training courses, self-paced materials, and assessment quizzes.</p>
+      {notice && <p className="portal-notice" role="status">{notice}</p>}
       {error && <p className="portal-notice portal-notice-error">{error}</p>}
 
       <form className="portal-form" onSubmit={handleAdd}>
@@ -96,7 +167,12 @@ export default function CourseContentManagement() {
           </div>
         </div>
         <div className="portal-form-actions">
-          <button type="submit" className="portal-btn">Add Course</button>
+          <button type="submit" className="portal-btn">{editingId ? 'Save Course Changes' : 'Add Course'}</button>
+          {editingId && (
+            <button type="button" className="portal-btn portal-btn-secondary" onClick={resetCourseForm}>
+              Cancel Edit
+            </button>
+          )}
         </div>
       </form>
 
@@ -165,7 +241,14 @@ export default function CourseContentManagement() {
                       className="portal-btn portal-btn-sm"
                       onClick={() => setActiveCourseId(c._id)}
                     >
-                      View Materials
+                      Materials &amp; Quiz
+                    </button>
+                    <button
+                      type="button"
+                      className="portal-btn portal-btn-sm portal-btn-secondary"
+                      onClick={() => startEditCourse(c)}
+                    >
+                      Edit
                     </button>
                     <button
                       type="button"
@@ -220,6 +303,54 @@ export default function CourseContentManagement() {
             ) : (
               <p className="portal-notice">No materials uploaded for this course yet.</p>
             )}
+
+            <hr style={{ margin: '1.1rem 0', border: 0, borderTop: '1px solid var(--beige)' }} />
+            <h3 style={{ margin: '0 0 0.5rem', color: 'var(--olive)', fontSize: '1rem' }}>
+              Course Assessment Quiz ({activeCourse.quizQuestions?.length || 0} Questions)
+            </h3>
+            {activeCourse.quizQuestions?.length > 0 && (
+              <ul className="academy-material-list" style={{ marginBottom: '0.85rem' }}>
+                {activeCourse.quizQuestions.map((q, idx) => (
+                  <li key={q._id} className="academy-material-item">
+                    <div className="academy-material-info">
+                      <strong>Q{idx + 1}. {q.question}</strong>
+                      <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                        Answer: {q.options?.[q.correctIndex]}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className="portal-btn portal-btn-sm portal-btn-danger"
+                      onClick={() => handleDeleteQuizQuestion(activeCourse._id, q._id)}
+                    >
+                      Remove
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <form onSubmit={handleAddQuizQuestion} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <input
+                placeholder="Quiz question..."
+                value={quizQuestion}
+                onChange={(e) => setQuizQuestion(e.target.value)}
+                required
+              />
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.4rem' }}>
+                <input placeholder="Option A" value={quizOptA} onChange={(e) => setQuizOptA(e.target.value)} required />
+                <input placeholder="Option B" value={quizOptB} onChange={(e) => setQuizOptB(e.target.value)} required />
+                <input placeholder="Option C (opt)" value={quizOptC} onChange={(e) => setQuizOptC(e.target.value)} />
+              </div>
+              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                <select value={quizCorrect} onChange={(e) => setQuizCorrect(e.target.value)}>
+                  <option value={0}>Correct: Option A</option>
+                  <option value={1}>Correct: Option B</option>
+                  {quizOptC.trim() && <option value={2}>Correct: Option C</option>}
+                </select>
+                <button type="submit" className="portal-btn portal-btn-sm">Add Quiz Question</button>
+              </div>
+            </form>
           </div>
         </div>
       )}

@@ -111,6 +111,73 @@ router.post("/", verifyToken, requireRole("admin"), async (req, res) => {
     }
 });
 
+router.patch("/:id", verifyToken, requireRole("admin"), validateObjectId("id"), async (req, res) => {
+    try {
+        const { course, trainor, venue, date, slot, maxSlots } = req.body;
+        if (
+            !mongoose.isValidObjectId(course) ||
+            !mongoose.isValidObjectId(trainor) ||
+            !mongoose.isValidObjectId(venue)
+        ) {
+            return res.status(400).json({ message: "Valid course, trainor, and venue IDs are required." });
+        }
+        if (!isNonEmptyString(date, 40) || !isNonEmptyString(slot, 60)) {
+            return res.status(400).json({ message: "Date and slot are required." });
+        }
+
+        const approvedUnavailability = await AvailabilityRequest.findOne({
+            trainor,
+            date: date.trim(),
+            status: "Approved",
+            $or: [{ slot: "Full Day" }, { slot: slot.trim() }]
+        }).populate("trainor", "fullName");
+
+        if (approvedUnavailability) {
+            return res.status(409).json({
+                message: `Cannot update schedule: ${approvedUnavailability.trainor?.fullName || "Trainor"} has an approved unavailability on ${date.trim()} (${approvedUnavailability.slot}).`
+            });
+        }
+
+        const conflict = await Schedule.findOne({
+            _id: { $ne: req.params.id },
+            date: date.trim(),
+            slot: slot.trim(),
+            $or: [{ trainor }, { venue }]
+        }).populate("trainor", "fullName").populate("venue", "name");
+
+        if (conflict) {
+            const who = String(conflict.trainor?._id) === trainor
+                ? conflict.trainor.fullName
+                : conflict.venue?.name;
+            return res.status(409).json({
+                message: `Schedule conflict: ${who} is already slotted on ${date} (${slot}).`
+            });
+        }
+
+        const updated = await Schedule.findByIdAndUpdate(
+            req.params.id,
+            { course, trainor, venue, date: date.trim(), slot: slot.trim(), maxSlots: Number(maxSlots) },
+            { new: true, runValidators: true }
+        )
+            .populate("course", "code title trainingMode")
+            .populate("trainor", "fullName email")
+            .populate("venue", "name location capacity");
+
+        if (!updated) return res.status(404).json({ message: "Schedule not found." });
+
+        const reservedCount = await Reservation.countDocuments({ schedule: updated._id, status: { $ne: "Cancelled" } });
+        res.json({
+            schedule: {
+                ...updated.toObject(),
+                reservedCount,
+                openSlots: Math.max(0, updated.maxSlots - reservedCount)
+            }
+        });
+    } catch (error) {
+        res.status(400).json({ message: error.message || "Could not update schedule." });
+    }
+});
+
 router.delete("/:id", verifyToken, requireRole("admin"), validateObjectId("id"), async (req, res) => {
     try {
         const schedule = await Schedule.findById(req.params.id)

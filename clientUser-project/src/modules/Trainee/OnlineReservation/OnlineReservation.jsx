@@ -8,6 +8,9 @@ export default function OnlineReservation() {
   const [trainingMode, setTrainingMode] = useState('Office Training')
   const [notes, setNotes] = useState('')
   const [activeSlip, setActiveSlip] = useState(null)
+  const [paymentRef, setPaymentRef] = useState('')
+  const [receiptFile, setReceiptFile] = useState(null)
+  const [uploadingReceipt, setUploadingReceipt] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
 
@@ -52,6 +55,32 @@ export default function OnlineReservation() {
       setReservations((prev) => prev.map((r) => (r._id === id ? { ...r, status: 'Cancelled' } : r)))
     } catch (err) {
       setError(err.message)
+    }
+  }
+
+  const handleUploadReceipt = async (event) => {
+    event.preventDefault()
+    if (!activeSlip || !receiptFile) return
+    setUploadingReceipt(true)
+    setError('')
+    try {
+      const formData = new FormData()
+      formData.append('receipt', receiptFile)
+      formData.append('paymentReference', paymentRef)
+      const data = await apiFetch(`/api/reservations/${activeSlip._id}/receipt`, {
+        method: 'POST',
+        body: formData,
+      })
+      const updated = { ...activeSlip, ...data.reservation }
+      setActiveSlip(updated)
+      setReservations((prev) => prev.map((r) => (r._id === activeSlip._id ? { ...r, ...data.reservation } : r)))
+      setPaymentRef('')
+      setReceiptFile(null)
+      setNotice('Payment receipt uploaded! Admin will verify it shortly.')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setUploadingReceipt(false)
     }
   }
 
@@ -179,7 +208,37 @@ export default function OnlineReservation() {
                 <dt>Training Mode</dt>
                 <dd>{activeSlip.trainingMode}</dd>
               </div>
+              <div>
+                <dt>Payment Status</dt>
+                <dd><strong>{activeSlip.paymentStatus || 'Unpaid'}</strong></dd>
+              </div>
+              {activeSlip.receiptUrl && (
+                <div>
+                  <dt>Uploaded Receipt</dt>
+                  <dd><a href={activeSlip.receiptUrl} target="_blank" rel="noreferrer">View Receipt</a></dd>
+                </div>
+              )}
             </dl>
+
+            {activeSlip.status !== 'Cancelled' && activeSlip.paymentStatus !== 'Verified' && (
+              <form onSubmit={handleUploadReceipt} style={{ marginBottom: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                <strong style={{ fontSize: '0.85rem', color: 'var(--olive)' }}>Upload Payment Receipt (GCash / Bank / Branch)</strong>
+                <input
+                  placeholder="Reference # (optional)"
+                  value={paymentRef}
+                  onChange={(e) => setPaymentRef(e.target.value)}
+                />
+                <input
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.webp,.pdf"
+                  onChange={(e) => setReceiptFile(e.target.files?.[0] || null)}
+                  required
+                />
+                <button type="submit" className="portal-btn portal-btn-sm" disabled={!receiptFile || uploadingReceipt}>
+                  {uploadingReceipt ? 'Uploading Receipt...' : 'Submit Payment Receipt'}
+                </button>
+              </form>
+            )}
             <div className="portal-form-actions">
               <button type="button" className="portal-btn" onClick={() => window.print()}>
                 Print Slip

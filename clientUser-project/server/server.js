@@ -17,6 +17,8 @@ const availabilityRoutes = require("./routes/availability");
 const progressRoutes = require("./routes/progress");
 const notificationRoutes = require("./routes/notifications");
 const contactRoutes = require("./routes/contact");
+const quizRoutes = require("./routes/quizzes");
+const backupRoutes = require("./routes/backup");
 
 if (!process.env.MONGO_URI || !process.env.JWT_SECRET) {
     console.error("FATAL: MONGO_URI and JWT_SECRET must be set in environment variables.");
@@ -83,6 +85,8 @@ app.use("/api/availability", availabilityRoutes);
 app.use("/api/progress", progressRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/contact", contactRoutes);
+app.use("/api/quizzes", quizRoutes);
+app.use("/api/backup", backupRoutes);
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // Test backend

@@ -1,5 +1,8 @@
 const crypto = require("crypto");
 const express = require("express");
+const fs = require("fs");
+const path = require("path");
+const multer = require("multer");
 const mongoose = require("mongoose");
 const Reservation = require("../models/Reservation");
 const Schedule = require("../models/Schedule");
@@ -10,6 +13,31 @@ const { notifyUser } = require("../utils/notifications");
 const router = express.Router();
 const ALLOWED_STATUSES = ["Pending", "Confirmed", "Cancelled"];
 const ALLOWED_ATTENDANCE = ["Pending", "Present", "Absent"];
+
+const receiptDir = path.join(__dirname, "..", "uploads", "receipts");
+fs.mkdirSync(receiptDir, { recursive: true });
+const RECEIPT_EXTS = new Set([".jpg", ".jpeg", ".png", ".webp", ".pdf"]);
+
+const receiptUpload = multer({
+    storage: multer.diskStorage({
+        destination: (_req, _file, cb) => {
+            fs.mkdirSync(receiptDir, { recursive: true });
+            cb(null, receiptDir);
+        },
+        filename: (_req, file, cb) => {
+            const ext = path.extname(file.originalname).toLowerCase();
+            cb(null, `receipt-${Date.now()}${ext}`);
+        }
+    }),
+    limits: { fileSize: 10 * 1024 * 1024 },
+    fileFilter: (_req, file, cb) => {
+        const ext = path.extname(file.originalname).toLowerCase();
+        if (!RECEIPT_EXTS.has(ext)) {
+            return cb(new Error("Only .jpg, .png, .webp, or .pdf receipt files are allowed."));
+        }
+        return cb(null, true);
+    }
+});
 
 function generateReferenceCode() {
     const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, "");
@@ -166,6 +194,72 @@ router.patch("/:id/attendance", verifyToken, requireRole("trainor", "admin"), va
         res.json({ reservation });
     } catch {
         res.status(500).json({ message: "Failed to update attendance." });
+    }
+});
+
+router.post(
+    "/:id/receipt",
+    verifyToken,
+    validateObjectId("id"),
+    receiptUpload.single("receipt"),
+    async (req, res) => {
+        try {
+            const reservation = await Reservation.findById(req.params.id);
+            if (!reservation) return res.status(404).json({ message: "Reservation not found." });
+
+            const role = (req.user.role || "").toLowerCase();
+            const isOwner = String(reservation.trainee) === req.user.id;
+            if (role !== "admin" && !isOwner) {
+                return res.status(403).json({ message: "Forbidden." });
+            }
+            if (!req.file) {
+                return res.status(400).json({ message: "Please attach a payment receipt image or PDF." });
+            }
+
+            reservation.receiptUrl = `${req.protocol}://${req.get("host")}/uploads/receipts/${req.file.filename}`;
+            reservation.paymentReference = String(req.body.paymentReference || "").trim().slice(0, 80);
+            reservation.paymentStatus = "Submitted";
+            await reservation.save();
+
+            res.json({ reservation });
+        } catch (error) {
+            res.status(400).json({ message: error.message || "Failed to upload receipt." });
+        }
+    }
+);
+
+router.patch("/:id/payment", verifyToken, requireRole("admin"), validateObjectId("id"), async (req, res) => {
+    try {
+        const nextPayment = req.body.paymentStatus;
+        if (!["Unpaid", "Submitted", "Verified"].includes(nextPayment)) {
+            return res.status(400).json({ message: "Invalid payment status." });
+        }
+        const reservation = await Reservation.findById(req.params.id)
+            .populate("trainee", "fullName email phone")
+            .populate({
+                path: "schedule",
+                populate: [{ path: "course", select: "title" }]
+            });
+        if (!reservation) return res.status(404).json({ message: "Reservation not found." });
+
+        reservation.paymentStatus = nextPayment;
+        if (nextPayment === "Verified" && reservation.status === "Pending") {
+            reservation.status = "Confirmed";
+        }
+        await reservation.save();
+
+        if (nextPayment === "Verified") {
+            await notifyUser({
+                user: reservation.trainee,
+                event: "payment_verified",
+                subject: `GRTI Payment Verified (${reservation.referenceCode || ""})`,
+                message: `Hi ${reservation.trainee?.fullName || "Trainee"}, your payment for ${reservation.schedule?.course?.title || "training"} (${reservation.referenceCode || ""}) has been verified and your slot is Confirmed.`
+            });
+        }
+
+        res.json({ reservation });
+    } catch {
+        res.status(500).json({ message: "Failed to update payment status." });
     }
 });
 
