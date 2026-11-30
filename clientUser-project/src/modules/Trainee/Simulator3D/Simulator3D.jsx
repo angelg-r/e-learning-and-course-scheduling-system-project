@@ -222,6 +222,13 @@ export default function Simulator3D() {
               >
                 [B] Rescue Breath
               </button>
+              <button
+                type="button"
+                className="sim3d-touch-btn"
+                onClick={() => tapSimKey('e', 'KeyE', 69)}
+              >
+                [E] Interact / Action
+              </button>
             </div>
             <button
               type="button"
@@ -242,6 +249,7 @@ export default function Simulator3D() {
             <kbd className="sim3d-kbd">2</kbd> Hands-only &middot;{' '}
             <kbd className="sim3d-kbd">Hold SPACE</kbd> Compress &middot;{' '}
             <kbd className="sim3d-kbd">B</kbd> Breath &middot;{' '}
+            <kbd className="sim3d-kbd">E</kbd> Interact &middot;{' '}
             <kbd className="sim3d-kbd">M</kbd> Metronome
           </div>
         </div>
