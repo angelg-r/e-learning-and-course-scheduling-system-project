@@ -242,7 +242,8 @@
   color: var(--cream);
 }
 
-.nav-btn-primary:hover {
+.nav-btn-primary:hover,
+.nav-btn-primary.active {
   border-color: var(--sage);
   background: var(--sage);
   color: var(--olive);
@@ -255,7 +256,8 @@
   color: var(--olive);
 }
 
-.nav-btn-outline:hover {
+.nav-btn-outline:hover,
+.nav-btn-outline.active {
   border-color: var(--olive);
   background: var(--beige);
   transform: translateY(-1px);

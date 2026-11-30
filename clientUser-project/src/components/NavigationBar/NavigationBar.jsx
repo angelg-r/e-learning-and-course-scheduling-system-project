@@ -4,10 +4,15 @@ import { getPortalPath, normalizeRole, useAuth } from '../../context/authUtils'
 import './NavigationBar.css'
 
 const quickCourses = [
-  { title: 'Basic Life Support (BLS)', mode: 'Office Training' },
-  { title: 'First Aid & CPR', mode: 'Virtual Training' },
-  { title: 'Disaster Preparedness', mode: 'Group Training' },
-  { title: 'Emergency Triage', mode: '1-to-1 Training' },
+  { title: 'Advanced First Aid (On-Site)', mode: 'Office Training' },
+  { title: 'Pediatric Advanced Life Support (PALS)', mode: 'Office Training' },
+  { title: 'Basic Life Support & ACLS (On-Site)', mode: 'Office Training' },
+  { title: 'Basic Life Support (CPR & AED) (On-Site)', mode: 'Office Training' },
+  { title: 'Emergency Medical Technician - Basic (EMT-B)', mode: 'Office Training' },
+  { title: 'Basic Life Support (CPR & AED) - Online', mode: 'Virtual Training' },
+  { title: 'Basic Life Support & ACLS - Online', mode: 'Virtual Training' },
+  { title: 'Pediatric Advanced Life Support - Online', mode: 'Virtual Training' },
+  { title: 'Advanced First Aid - Online', mode: 'Virtual Training' },
 ]
 
 const roleHeaderConfig = {
@@ -105,7 +110,7 @@ function NavigationBar({ mobileOpen = false, onNavigate }) {
   const handleLogout = () => {
     logoutUser()
     closeAndNotify()
-    navigate('/goodrespondertraininginstitute/login')
+    navigate('/', { replace: true })
   }
 
   const initials = (user?.fullName || 'U')

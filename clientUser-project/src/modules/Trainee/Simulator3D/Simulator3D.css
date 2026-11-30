@@ -97,7 +97,7 @@
   padding: 0.9rem 1rem;
   border: 1px solid #f79b3c;
   border-radius: 0.6rem;
-  background: linear-gradient(135deg, #ed7a0e 0%, #dc6803 100%);
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
   color: var(--cream);
   font-size: var(--text-sm);
   font-weight: 700;

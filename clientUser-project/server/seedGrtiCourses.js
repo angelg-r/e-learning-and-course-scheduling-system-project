@@ -17,6 +17,9 @@ const OFFICIAL_COURSES = [
 
 async function seed() {
     await mongoose.connect(process.env.MONGO_URI);
+    const officialCodes = OFFICIAL_COURSES.map((c) => c.code);
+    await Course.deleteMany({ code: { $nin: officialCodes } });
+
     for (const item of OFFICIAL_COURSES) {
         await Course.findOneAndUpdate(
             { code: item.code },
@@ -25,7 +28,7 @@ async function seed() {
         );
     }
     const total = await Course.countDocuments();
-    console.log(`Seeded recent official GRTI courses. Total courses in MongoDB: ${total}`);
+    console.log(`Synced 9 recent official GRTI courses. Total courses in MongoDB: ${total}`);
     await mongoose.disconnect();
 }
 
